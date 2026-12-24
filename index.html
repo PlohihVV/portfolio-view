@@ -7,43 +7,50 @@
 <meta name="referrer" content="no-referrer">
 <title>Портфель</title>
 <style>
-:root{color-scheme:light;--page:#f5f6f7;--surface:#fff;--ink:#191919;--muted:#666;--line:#e4e5e7;--series:#257de0;--up:#006c10;--down:#c02a2b;--track:#e9ebee}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--ink:#efefef;--muted:#9c9c9c;--line:#303030;--series:#338ced;--up:#3ccb52;--down:#f07a7b;--track:#2c2c2c}}
-*{box-sizing:border-box}
+:root{color-scheme:light;--page:#f3f4f6;--surface:#fff;--ink:#191919;--muted:#646a73;--line:#e3e5e8;--series:#257de0;--up:#006c10;--down:#b92526;--upbg:#e2f3e4;--downbg:#fbe5e4;--track:#e9ebee}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#101113;--surface:#191919;--ink:#efefef;--muted:#a0a3a8;--line:#303236;--series:#338ced;--up:#4fd363;--down:#f58788;--upbg:#16301a;--downbg:#3a1d1e;--track:#2c2c2c}}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
-header{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:baseline;margin-bottom:20px}
-h1{font-size:22px;margin:0;font-weight:650}
-h2{font-size:16px;margin:0;font-weight:650}
-.muted,small{color:var(--muted)}small{font-size:13px}
-.stale{color:var(--down);font-weight:600}
-section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
-.head{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin-bottom:14px}
-.top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:20px}
-.top b{display:block;font-size:22px;font-weight:650;margin:2px 0;white-space:nowrap}
-.top div:first-child b{font-size:34px;line-height:1.15}
+main{max-width:1160px;margin:0 auto;padding:26px 20px 56px}
+header{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+h1{font-size:22px;margin:0;font-weight:650}h2{font-size:16px;margin:0;font-weight:650}
+.muted,small{color:var(--muted)}small{font-size:13px}.stale{color:var(--down);font-weight:600}
 .up{color:var(--up)}.down{color:var(--down)}
-.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
-.goals b{font-weight:600}
-.bar{height:8px;border-radius:4px;background:var(--track);margin:10px 0 8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--series);border-radius:0 4px 4px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.row{display:grid;gap:12px;margin-bottom:12px}
+.c5{grid-template-columns:repeat(5,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c3{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.split{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.num b{display:block;font-size:21px;line-height:1.25;font-weight:650;margin:2px 0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.num span,.num small{display:block}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-bottom:12px}
+[role=tablist]{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 14px;scrollbar-width:none}
+[role=tab]{border:0;background:none;border-radius:0;padding:10px 14px;font-size:15px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}
+[role=tab][aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--series)}
+[role=tab]:focus-visible{outline-offset:-3px}
+.bar{height:8px;border-radius:4px;background:var(--track);margin:10px 0 8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--series);border-radius:0 4px 4px 0}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{font-weight:500;color:var(--muted);font-size:13px;text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-tr:last-child td{border-bottom:0}
+td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border-bottom:0}
 .l{text-align:left}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
 td small{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 button,select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 11px}
-button{cursor:pointer}button[aria-pressed=true]{border-color:var(--series);box-shadow:inset 0 0 0 1px var(--series)}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{border-color:var(--series);box-shadow:inset 0 0 0 1px var(--series)}
 :focus-visible{outline:2px solid var(--series);outline-offset:2px}
-.controls{display:flex;flex-wrap:wrap;gap:8px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #chart{position:relative}#chart svg{display:block;width:100%;height:240px}
 #tip{position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13px;white-space:nowrap}
-#more{margin-top:14px}
-#msg{padding:60px 0;text-align:center}
-.demo{border-color:var(--series)}
-@media(max-width:760px){main{padding:18px 12px 40px}section{padding:16px}.top{grid-template-columns:1fr 1fr}.top div:first-child{grid-column:1/-1}.top b{font-size:19px}}
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#cal span{font-size:13px;color:var(--muted);text-align:center;padding-bottom:2px}
+#cal button{min-height:62px;padding:6px 8px;text-align:left;border-color:transparent;background:var(--page);display:flex;flex-direction:column;justify-content:space-between;font-size:13px;min-width:0}
+#cal button.up{background:var(--upbg)}#cal button.down{background:var(--downbg)}#cal button b{font-size:14px;font-weight:600;white-space:nowrap}
+#cal button i{font-style:normal;color:var(--ink)}#cal button.now{border-color:var(--series)}
+#more{margin-top:14px}#msg{padding:60px 0;text-align:center}#demo{border-color:var(--series);margin-bottom:12px}
+.notice{margin-bottom:12px}
+#gform fieldset{margin:0}#gform label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}#gform input{display:block;width:100%;margin-top:3px}
+#save{background:#2370cd;border-color:#2370cd;color:#fff}#gerr{color:var(--down)}
+@media(max-width:900px){.c5{grid-template-columns:repeat(6,1fr)}.c5>*{grid-column:span 2}.c5>:nth-child(n+4){grid-column:span 3}.split,.half{grid-template-columns:minmax(0,1fr)}.c4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#daystats :is(th,td),#sums :is(th,td){white-space:normal;padding-left:6px;padding-right:0}#daystats td:first-child,#sums td:first-child{padding-left:0}#sums td+td{white-space:nowrap}main{padding:16px 12px 40px}.card{padding:12px 13px}.c5>*{grid-column:span 3}.c5>:nth-child(5){grid-column:span 6}.num b{font-size:18px}.row{gap:8px;margin-bottom:8px}#cal{gap:3px}#cal button{min-height:50px;padding:4px}#cal button b{font-size:11px}}
 </style>
 </head>
 <body>
@@ -51,30 +58,59 @@ button{cursor:pointer}button[aria-pressed=true]{border-color:var(--series);box-s
 <p id="msg">Загружаю данные…</p>
 <div id="app" hidden>
 <header><h1 id="title"></h1><span id="fresh" class="muted" role="status"></span></header>
-<section id="demo" class="demo" hidden><b>Демо.</b> Все суммы, сделки и инструменты на этой странице выдуманы.</section>
-<section class="top" id="top"></section>
-<section><div class="head"><h2 id="ctitle"></h2><div class="controls">
-<button data-c="result" aria-pressed="true">Результат</button><button data-c="value" aria-pressed="false">Стоимость счёта</button></div></div>
-<div id="chart"></div></section>
-<section><div class="head"><h2>Цели</h2></div><div class="goals" id="goals"></div></section>
-<section><div class="head"><h2>Открытые позиции</h2><small id="expo"></small></div><div class="scroll" id="pos"></div></section>
-<section><div class="head"><h2>По месяцам</h2><small>Комиссии и плечо уже учтены в общем результате</small></div><div class="scroll" id="months"></div></section>
-<section><div class="head"><h2>Операции</h2><div class="controls">
-<select id="fk" aria-label="Тип операции"></select><input id="ft" placeholder="Тикер" aria-label="Тикер" size="9"></div></div>
-<div class="scroll" id="ops"></div><button id="more">Показать ещё</button></section>
-<p><small>Данные приходят из API Т-Инвестиций через программу на компьютере владельца счёта. Это не документ брокера: сверить цифры можно по официальному брокерскому отчёту за тот же период.</small></p>
+<div id="demo" class="card" hidden><b>Демо.</b> Все суммы, сделки и инструменты на этой странице выдуманы.</div>
+<div role="tablist" aria-label="Разделы" id="tabs"></div>
+
+<div role="tabpanel" id="p-overview" aria-labelledby="t-overview">
+<div class="row c5" id="periods"></div>
+<div class="row c4" id="account"></div>
+<div class="card row"><div class="head"><h2 id="ctitle"></h2><div class="controls">
+<button data-c="2" aria-pressed="true">Результат</button><button data-c="1" aria-pressed="false">Стоимость счёта</button>
+<select id="span" aria-label="Период графика"><option value="30">30 дней</option><option value="90">90 дней</option><option value="365">Год</option><option value="0">Весь срок</option></select></div></div>
+<div id="chart"></div></div>
+<div class="row half"><div class="card"><div class="head"><h2>Крупнейшие позиции</h2></div><div class="scroll" id="pos-top"></div></div>
+<div class="card"><div class="head"><h2>Последние дни</h2></div><div class="scroll" id="days-top"></div></div></div>
+</div>
+
+<div role="tabpanel" id="p-results" aria-labelledby="t-results">
+<div id="gap" class="card notice" hidden></div>
+<div class="row split"><div class="card"><div class="head"><h2 id="mtitle"></h2><div class="controls"><button id="prev" aria-label="Предыдущий месяц">←</button><button id="next" aria-label="Следующий месяц">→</button></div></div><div id="cal"></div></div>
+<div class="card"><div class="head"><h2>Как проходят дни</h2></div><div class="scroll" id="daystats"></div></div></div>
+<div class="card"><div class="head"><h2>Результаты</h2><div class="controls"><button data-g="d" aria-pressed="false">По дням</button><button data-g="w" aria-pressed="false">По неделям</button><button data-g="m" aria-pressed="true">По месяцам</button></div></div><div class="scroll" id="results"></div><button id="rmore" style="margin-top:14px">Показать ещё</button></div>
+</div>
+
+<div role="tabpanel" id="p-positions" aria-labelledby="t-positions"><div class="row c4" id="posstats"></div><div class="card"><div class="scroll" id="pos"></div></div></div>
+
+<div role="tabpanel" id="p-ops" aria-labelledby="t-ops"><div class="card"><div class="head"><h2 id="otitle"></h2><div class="controls">
+<select id="fk" aria-label="Тип операции"></select><input id="ft" placeholder="Тикер" aria-label="Тикер" size="8"><input id="fd" type="date" aria-label="День"><button id="freset">Сбросить</button></div></div>
+<div class="scroll" id="ops"></div><button id="more">Показать ещё</button></div></div>
+
+<div role="tabpanel" id="p-stats" aria-labelledby="t-stats"><div class="row half">
+<div class="card"><div class="head"><h2>По инструментам</h2><small class="since"></small></div><div class="scroll" id="instr"></div></div>
+<div class="card"><div class="head"><h2>Из чего складывается</h2></div><div class="scroll" id="sums"></div></div></div></div>
+
+<div role="tabpanel" id="p-goals" aria-labelledby="t-goals"><div class="head"><h2>Цели</h2><button id="edit" hidden>Изменить</button></div><div class="row c3" id="goals"></div><form id="gform" hidden></form></div>
+
+<p><small>Данные приходят из API Т-Инвестиций через программу на компьютере владельца счёта. Это не документ брокера: сверить цифры можно по официальному брокерскому отчёту за тот же период. Прошлые дни рассчитаны по операциям и ценам закрытия.</small></p>
 </div>
 </main>
 <script>
 const $=id=>document.getElementById(id), LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
 const KINDS={deposit:'Пополнения',withdraw:'Выводы',trade:'Сделки',fee:'Комиссии',margin:'Плата за плечо',futures:'Расчёты по фьючерсам',tax:'Налоги',other:'Прочее'};
-const nf=(v,d=0)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d}).format(v||0).replace('-','−');
-const rub=v=>nf(v)+' ₽', sign=v=>(v>0?'+':'')+rub(v), cls=v=>v>0?'up':v<0?'down':'';
+const TABS={overview:'Обзор',results:'Результаты',positions:'Позиции',ops:'Операции',stats:'Статистика',goals:'Цели'};
+const [D,PNL,TRADES,DEP,OUT,FEE,MARGIN,FUT,TAX,OTHER]=[0,1,2,3,4,5,6,7,8,9]; // столбцы S.days
+const nf=(v,d=0)=>{const t=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d}).format(v||0).replace('-','−');return/^−[0,]+$/.test(t)?t.slice(1):t};
+const rub=v=>nf(v)+' ₽', plus=(v,d)=>(v>0?'+':'')+nf(v,d), sign=v=>plus(v)+' ₽', cls=v=>v>0?'up':v<0?'down':'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const day=s=>new Date(s+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const at=s=>new Date(s+'T12:00:00Z'), iso=d=>d.toISOString().slice(0,10), shift=(s,n)=>{const d=at(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)};
+const day=s=>at(s).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const brief=s=>at(s).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const monthName=s=>at(s+'-15').toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'}).replace(/^./,c=>c.toUpperCase());
+const monday=s=>shift(s,-((at(s).getUTCDay()+6)%7));
 const stamp=s=>new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
+const mskDay=s=>new Date(+new Date(s)+108e5).toISOString().slice(0,10);
 const price=v=>nf(v,Math.abs(v)<100?2:Math.abs(v)<10000?1:0);
-let S=null,series='result',shown=50;
+let S=null,series=2,span=90,shown=50,rshown=30,group='m',month='',tab='overview';
 
 async function load(){
   if(window.__SNAPSHOT__)return window.__SNAPSHOT__;
@@ -94,9 +130,20 @@ async function load(){
   return new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
 }
 
+
 function table(cols,rows,empty){
   if(!rows.length)return`<span class="muted">${empty}</span>`;
   return`<table><thead><tr>${cols.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map((c,i)=>Array.isArray(c)?`<td class="${cols[i][1]||''} ${c[1]}">${c[0]}</td>`:`<td class="${cols[i][1]||''}">${c}</td>`).join('')+'</tr>').join('')}</tbody></table>`;
+}
+const money=v=>v==null?'нет данных':[plus(v),cls(v)];
+const card=(name,v,note,c='')=>`<div class="card num"><span class="muted">${name}</span><b class="${c}">${v}</b><small>${note}</small></div>`;
+
+// Сумма результатов за период. null, если хотя бы за один день данных нет.
+function total(from,to=S.today){
+  let sum=0,start=from<S.first_day?S.first_day:from;
+  const have=new Map(S.days.map(r=>[r[D],r[PNL]]));
+  for(let d=start;d<=to;d=shift(d,1)){const v=have.get(d);if(v==null)return null;sum+=v}
+  return sum;
 }
 
 function fresh(){
@@ -106,73 +153,156 @@ function fresh(){
   $('fresh').textContent=(old?'Данные устарели, программа владельца не запущена. Последние: ':'Обновлено ')+stamp(S.time)+' МСК';
 }
 
+const till=g=>g.due?' до '+day(g.due).replace(/\.$/,''):'';
 function goal(g){
   const p=g.done/g.target*100,left=g.target-g.done;let note='';
-  if(g.type==='capital')note=(left>0?`Осталось ${rub(left)} до ${day(g.due).replace(/\.$/,'')}.`:'Цель достигнута.')+(g.need_monthly?` Без пополнений нужно +${nf(g.need_monthly*100,1)}% в месяц.`:'');
-  else if(g.type==='recover')note=`Считаем с ${day(g.base_date)} от ${rub(g.base_value)}, пополнения не учитываются как прибыль. Осталось ${rub(left)}.`;
-  else note=left>0?`Вернуть до ${day(g.due).replace(/\.$/,'')}.`:'Возвращено.';
-  return`<div><b>${esc(g.title)}</b><div class="bar" role="img" aria-label="${nf(p,1)}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="${g.done<0?'down':''}">${rub(g.done)}</span> <span class="muted">из ${rub(g.target)}, ${nf(p,1)}%</span><br><small>${note}</small></div>`;
+  if(g.type==='capital')note=(left>0?`Осталось ${rub(left)}${till(g)}.`:'Цель достигнута.')+(g.need_monthly?` Без пополнений нужно +${nf(g.need_monthly*100,1)}% в месяц.`:'');
+  else if(g.type==='recover')note=`Считаем с ${day(g.base_date)} от ${rub(g.base_value)}, пополнения не учитываются как прибыль. Осталось ${rub(left)}${till(g)}.`;
+  else note=left>0?`Осталось вернуть ${rub(left)}${till(g)}.`:'Возвращено.';
+  return`<div class="card"><b>${esc(g.title)}</b><div class="bar" role="img" aria-label="${nf(p,1)}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="${g.done<0?'down':''}">${rub(g.done)}</span> <span class="muted">из ${rub(g.target)}, ${nf(p,1)}%</span><br><small>${note}</small></div>`;
 }
 
 function ticks(lo,hi){const raw=(hi-lo)/4||1,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(x=>x*m>=raw)*m,o=[];for(let v=Math.floor(lo/st)*st;v<hi+st;v+=st)o.push(v);return o}
 
 function chart(){
-  $('ctitle').textContent=series==='result'?'Результат без учёта пополнений и выводов':'Стоимость счёта вместе с пополнениями';
-  const box=$('chart'),pts=S.curve,W=box.clientWidth||900,H=240,R=16,T=14,B=26;
+  $('ctitle').textContent=series===2?'Результат без пополнений и выводов':'Стоимость счёта вместе с пополнениями';
+  const from=span?shift(S.today,-span):'';const box=$('chart'),pts=S.curve.filter(p=>p[0]>=from),W=box.clientWidth||900,H=240,R=16,T=14,B=26;
   if(pts.length<2){box.innerHTML='<span class="muted">График появится, когда накопится хотя бы два дня данных.</span>';return}
-  const v=pts.map(p=>p[series]),x0=pts.map(p=>+new Date(p.date));
+  const v=pts.map(p=>p[series]),x0=pts.map(p=>+new Date(p[0]));
   let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=1;hi+=1}
   const tk=ticks(lo,hi);lo=tk[0];hi=tk[tk.length-1];
   const lab=t=>Math.max(Math.abs(lo),Math.abs(hi))>=10000?nf(t/1000,t%1000?1:0)+' тыс.':nf(t),L=Math.max(...tk.map(t=>lab(t).length))*7+12;
   const X=i=>L+(x0[i]-x0[0])/(x0.at(-1)-x0[0])*(W-L-R),Y=n=>T+(hi-n)/(hi-lo)*(H-T-B),n=pts.length-1;
   const path=pts.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v[i]).toFixed(1)}`).join('');
-  const short=s=>new Date(s+'T12:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});
+  const short=s=>new Date(s+'T12:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:span&&span<200?undefined:'2-digit',timeZone:'UTC'});
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${$('ctitle').textContent}: сейчас ${rub(v[n])}">
   ${tk.map(t=>`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${lab(t)}</text>`).join('')}
-  <text x="${L}" y="${H-6}" font-size="12" fill="var(--muted)">${short(pts[0].date)}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--muted)">${short(pts[n].date)}</text>
+  <text x="${L}" y="${H-6}" font-size="12" fill="var(--muted)">${short(pts[0][0])}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--muted)">${short(pts[n][0])}</text>
+  ${lo<0&&hi>0?`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`:''}
   <path d="${path}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
   <line id="cross" y1="${T}" y2="${H-B}" stroke="var(--muted)" visibility="hidden"/><circle id="dot" cx="${X(n)}" cy="${Y(v[n])}" r="4.5" fill="var(--series)" stroke="var(--surface)" stroke-width="2"/></svg><div id="tip" hidden></div>`;
   const move=i=>{const x=X(i);$('dot').setAttribute('cx',x);$('dot').setAttribute('cy',Y(v[i]));$('cross').setAttribute('x1',x);$('cross').setAttribute('x2',x);$('cross').setAttribute('visibility','visible');
-    const t=$('tip');t.hidden=false;t.innerHTML=`<b>${pts[i].approx?'≈ ':''}${rub(v[i])}</b><br><span class="muted">${day(pts[i].date)}</span>`;t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x-t.offsetWidth/2))+'px'};
+    const t=$('tip');t.hidden=false;t.innerHTML=`<b>${pts[i][3]?'≈ ':''}${rub(v[i])}</b><br><span class="muted">${day(pts[i][0])}</span>`;t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x-t.offsetWidth/2))+'px'};
   box.onpointermove=e=>{const px=e.clientX-box.getBoundingClientRect().left;let b=0;pts.forEach((_,i)=>{if(Math.abs(X(i)-px)<Math.abs(X(b)-px))b=i});move(b)};
   box.onpointerleave=()=>{$('tip').hidden=true;$('cross').setAttribute('visibility','hidden');$('dot').setAttribute('cx',X(n));$('dot').setAttribute('cy',Y(v[n]))};
 }
 
+
+function calendar(){
+  const first=month+'-01',have=new Map(S.days.map(r=>[r[D],r]));
+  let html=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat((at(first).getUTCDay()+6)%7),sum=0,known=0;
+  for(let d=first;d.startsWith(month);d=shift(d,1)){
+    const r=have.get(d),v=r?r[PNL]:null,off=!r||(!r[TRADES]&&Math.abs(v||0)<.5);
+    if(v!=null){sum+=v;known++}
+    const w=innerWidth<560&&Math.abs(v)>=1000?plus(v/1000,1)+'к':plus(v);
+    html+=`<button data-d="${d}" class="${off?'':cls(v)} ${d===S.today?'now':''}" ${r?'':'disabled'} aria-label="${day(d)}: ${v==null?'нет данных':sign(v)}, сделок ${r?r[TRADES]:0}"><i>${+d.slice(8)}</i><b>${off||v==null?'':w}</b></button>`;
+  }
+  $('cal').innerHTML=html;$('mtitle').innerHTML=`${monthName(month)}${known?`: <span class="${cls(sum)}">${sign(sum)}</span>`:''}`;
+  $('prev').disabled=month<=S.first_day.slice(0,7);$('next').disabled=month>=S.today.slice(0,7);
+}
+
+function results(){
+  const key={d:r=>r[D],w:r=>monday(r[D]),m:r=>r[D].slice(0,7)}[group],g=new Map();
+  for(const r of S.days){const k=key(r);if(!g.has(k))g.set(k,[k,0,0,0,0,0,0,0,0,0]);const t=g.get(k);
+    t[PNL]=t[PNL]==null||r[PNL]==null?null:t[PNL]+r[PNL];for(let i=TRADES;i<=OTHER;i++)t[i]+=r[i]}
+  let rows=[...g.values()].reverse();
+  if(group==='d')rows=rows.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5||r[DEP]||r[OUT]);
+  const name=k=>group==='m'?monthName(k):group==='w'?`${brief(k).split(', ').pop()} – ${day(shift(k,6))}`:day(k);
+  $('results').innerHTML=table([['Период','l'],['Результат, ₽'],['Сделок'],['Комиссии'],['Плечо'],['Налоги'],['Пополнения'],['Выводы']],
+    rows.slice(0,rshown).map(r=>[name(r[D]),money(r[PNL]),nf(r[TRADES]),nf(r[FEE]),nf(r[MARGIN]),nf(r[TAX]),nf(r[DEP]),nf(r[OUT])]),'Пока нет данных.');
+  $('rmore').hidden=rows.length<=rshown;
+}
+
+function dayStats(){
+  const t=S.days.filter(r=>r[D]>=S.stats_from&&r[PNL]!=null&&(r[TRADES]||Math.abs(r[PNL])>=.5));
+  if(!t.length){$('daystats').innerHTML='<span class="muted">Пока нет данных.</span>';return}
+  const up=t.filter(r=>r[PNL]>0),dn=t.filter(r=>r[PNL]<0),avg=a=>a.length?a.reduce((s,r)=>s+r[PNL],0)/a.length:0,by=[...t].sort((a,b)=>a[PNL]-b[PNL]),best=by.at(-1),worst=by[0];
+  let peak=-Infinity,fall=0;for(const p of S.curve)if(p[0]>=S.stats_from){peak=Math.max(peak,p[2]);fall=Math.min(fall,p[2]-peak)}
+  $('daystats').innerHTML=table([[`С ${day(t[0][D])}`,'l'],['']],[['Дней в плюсе',`${up.length} из ${t.length} (${nf(up.length/t.length*100)}%)`],['Средний день в плюсе',money(avg(up))],['Средний день в минусе',money(avg(dn))],
+    ['Лучший день, '+brief(best[D]),money(best[PNL])],['Худший день, '+brief(worst[D]),money(worst[PNL])],['Наибольшая просадка',money(fall)]],'');
+}
+
+const POS=[['Инструмент','l'],['Сторона','l'],['Кол-во'],['Средняя'],['Сейчас'],['Объём, ₽'],['Прибыль, ₽']];
+const posRow=p=>[`${esc(p.ticker)}<small>${esc(p.name)}</small>`,p.qty<0?'Шорт':'Лонг',nf(Math.abs(p.qty)),price(p.avg),price(p.price),nf(Math.abs(p.value)),money(p.pnl)];
+
 function ops(){
-  const k=$('fk').value,t=$('ft').value.trim().toUpperCase();
-  const rows=S.ops.filter(o=>(!k||o[1]===k)&&(!t||o[3].toUpperCase().includes(t)));
+  const k=$('fk').value,t=$('ft').value.trim().toUpperCase(),d=$('fd').value;
+  const rows=S.ops.filter(o=>(!k||o[1]===k)&&(!t||o[3].toUpperCase().includes(t))&&(!d||mskDay(o[0])===d));
+  $('otitle').textContent=d?`Операции за ${day(d)}`:`Операции с ${day(S.stats_from)}`;$('freset').hidden=!k&&!t&&!d;
   $('ops').innerHTML=table([['Дата, МСК','l'],['Операция','l'],['Тикер','l'],['Кол-во'],['Цена'],['Сумма, ₽']],
-    rows.slice(0,shown).map(o=>[stamp(o[0]),esc(o[2]),esc(o[3]),o[1]==='trade'?nf(o[4]):'',o[1]==='trade'?price(o[5]):'',[(o[6]>0?'+':'')+nf(o[6],2),o[1]==='trade'?'':cls(o[6])]]),'Таких операций нет.');
+    rows.slice(0,shown).map(o=>[stamp(o[0]),esc(o[2]),esc(o[3]),o[1]==='trade'?nf(o[4]):'',o[1]==='trade'?price(o[5]):'',[plus(o[6],2),o[1]==='trade'?'':cls(o[6])]]),d&&d<S.stats_from?`Список операций начинается с ${day(S.stats_from)}.`:'Таких операций нет.');
   $('more').hidden=rows.length<=shown;$('more').textContent=`Показать ещё (осталось ${nf(rows.length-shown)})`;
 }
 
 function render(){
   document.title=S.title;$('title').textContent=S.title;$('demo').hidden=!S.demo;$('msg').hidden=true;$('app').hidden=false;fresh();
-  $('top').innerHTML=[['Результат с '+day(S.stats_from),sign(S.result),cls(S.result),`Внесено минус выведено: ${rub(S.net)}`],
-    ['Стоимость счёта',rub(S.value),'','Деньги и позиции на счёте'],
-    ['За сегодня',sign(S.day),cls(S.day),`${S.day_pct>0?'+':''}${nf(S.day_pct,2)}%`],
-    ['Плечо',S.leverage==null?'нет данных':nf(S.leverage,1)+'x','','Позиции к стоимости счёта']]
-    .map(c=>`<div><span class="muted">${c[0]}</span><b class="${c[2]}">${c[1]}</b><small>${c[3]}</small></div>`).join('');
+  month=month||S.today.slice(0,7);
+  const w=monday(S.today),m=S.today.slice(0,8)+'01',per=(n,v,note)=>v==null?card(n,'нет данных',note):card(n,sign(v),note,cls(v));
+  $('periods').innerHTML=per('Сегодня',S.day,`${plus(S.day_pct,2)}%`)+per('Неделя',total(w),'с понедельника')+per('Месяц',total(m),`с ${day(m)}`)
+    +per(`С ${day(S.stats_from)}`,S.result,`внесено за вычетом выводов: ${rub(S.net)}`)+per('Весь срок',S.result_all,`с ${day(S.first_day)}, внесено за вычетом выводов: ${rub(S.net_all)}`);
+  const pnl=S.positions.reduce((s,p)=>s+p.pnl,0);
+  $('account').innerHTML=card('Стоимость счёта',rub(S.value),'деньги и позиции')+card('Объём позиций',rub(S.exposure),`открыто: ${S.positions.length}`)
+    +card('Плечо',S.leverage==null?'нет данных':nf(S.leverage,1)+'x','позиции к стоимости счёта')+card('По открытым позициям',sign(pnl),'прибыль или убыток',cls(pnl));
   if(!$('chart').matches(':hover'))chart();
-  $('goals').innerHTML=S.goals.map(goal).join('');
-  $('expo').textContent=S.positions.length?`Всего на ${rub(S.exposure)}`:'';
-  $('pos').innerHTML=table([['Инструмент','l'],['Сторона','l'],['Кол-во'],['Средняя'],['Сейчас'],['Объём, ₽'],['Прибыль, ₽']],
-    S.positions.map(p=>[`${esc(p.ticker)}<small>${esc(p.name)}</small>`,p.qty<0?'Шорт':'Лонг',nf(Math.abs(p.qty)),price(p.avg),price(p.price),nf(Math.abs(p.value)),[(p.pnl>0?'+':'')+nf(p.pnl),cls(p.pnl)]]),'Открытых позиций нет.');
-  const m=k=>r=>nf(r[k]||0);
-  const row=(n,r)=>[n,m('trades')(r),m('deposit')(r),m('withdraw')(r),m('fee')(r),m('margin')(r),m('futures')(r),m('tax')(r)];
-  $('months').innerHTML=table([['Месяц','l'],['Сделок'],['Пополнения'],['Выводы'],['Комиссии'],['Плечо'],['Фьючерсы'],['Налоги']],
-    [...S.months.map(r=>row(new Date(r.m+'-15').toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),r)),row('<b>Всего</b>',S.sums)],'Нет операций.');
+  $('pos-top').innerHTML=table([['Инструмент','l'],['Объём, ₽'],['Прибыль, ₽']],S.positions.slice(0,6).map(p=>[`${esc(p.ticker)}<small>${p.qty<0?'Шорт':'Лонг'}, ${nf(Math.abs(p.qty))} шт.</small>`,nf(Math.abs(p.value)),money(p.pnl)]),'Открытых позиций нет.');
+  $('days-top').innerHTML=table([['День','l'],['Сделок'],['Результат, ₽']],S.days.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5).slice(-6).reverse().map(r=>[brief(r[D]),nf(r[TRADES]),money(r[PNL])]),'Пока нет данных.');
+  $('gap').hidden=S.days_from===S.first_day;
+  $('gap').textContent=S.days_from?`Результаты по дням показаны с ${day(S.days_from)}. За более ранний срок расчёт не сошёлся с остатками счёта, поэтому он скрыт.`:'Расчёт прошлых дней не сошёлся с остатками счёта, поэтому он скрыт. Новые дни появятся, пока программа работает ежедневно.';
+  calendar();dayStats();results();
+  const long=S.positions.filter(p=>p.qty>0),short=S.positions.filter(p=>p.qty<0),fut=S.positions.filter(p=>p.kind.startsWith('future')),vol=a=>rub(a.reduce((s,p)=>s+Math.abs(p.value),0));
+  $('posstats').innerHTML=card('Лонг',vol(long),`позиций: ${long.length}`)+card('Шорт',vol(short),`позиций: ${short.length}`)+card('Фьючерсы',vol(fut),`позиций: ${fut.length}`)+card('Прибыль по позициям',sign(pnl),'без учёта комиссий',cls(pnl));
+  $('pos').innerHTML=table(POS,S.positions.map(posRow),'Открытых позиций нет.');
+  document.querySelectorAll('.since').forEach(e=>e.textContent='с '+day(S.stats_from));
+  $('instr').innerHTML=table([['Инструмент','l'],['Сделок'],['Комиссии'],['Результат, ₽']],S.instruments.map(i=>[esc(i.t),nf(i.trades),nf(i.cost),money(i.pnl)]),'Сделок нет.');
+  const col=(from,i)=>S.days.reduce((s,r)=>s+(r[D]>=from?r[i]:0),0),A=S.stats_from,rest=(R,f)=>R-[FEE,MARGIN,FUT,TAX,OTHER].reduce((s,i)=>s+col(f,i),0);
+  const line=(n,i)=>[n,money(col(A,i)),money(col('',i))];
+  $('sums').innerHTML=table([['','l'],[`С ${day(A)}`],['Весь срок']],[['Бумаги: сделки и переоценка',money(rest(S.result,A)),money(rest(S.result_all,''))],line('Расчёты по фьючерсам',FUT),line('Комиссии',FEE),line('Плата за плечо',MARGIN),line('Налоги',TAX),line('Дивиденды и прочее',OTHER),
+    ['<b>Итого результат</b>',money(S.result),money(S.result_all)],['Сделок',nf(col(A,TRADES)),nf(col('',TRADES))]],'');
+  $('goals').innerHTML=S.goals.map(goal).join('');$('edit').hidden=!LOCAL||S.demo||!$('gform').hidden;
   if(!$('fk').options.length)$('fk').innerHTML='<option value="">Все операции</option>'+Object.entries(KINDS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
   ops();
 }
 
+function editing(on){$('gform').hidden=!on;$('goals').hidden=on;$('edit').hidden=on}
+$('edit').onclick=()=>{
+  const f=(n,l,t,v,x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
+  $('gform').innerHTML='<div class="row c3">'+S.goals.map(g=>`<fieldset class="card">${f('title','Название','text',g.title,'required maxlength="80"')}${f('target','Сумма, ₽','number',g.target,'required min="1" step="any"')}${g.type==='debt'?f('repaid','Уже возвращено, ₽','number',g.done,'min="0" step="any"'):''}${f('due','Срок','date',g.due)}</fieldset>`).join('')+'</div><div class="controls"><button id="save">Сохранить</button><button type="button" id="cancel">Отмена</button><span id="gerr" role="alert"></span></div>';
+  $('cancel').onclick=()=>editing(false);editing(true);$('gform').querySelector('input').focus();
+};
+$('gform').onsubmit=async e=>{
+  e.preventDefault();$('save').disabled=true;$('gerr').textContent='';
+  const goals=[...$('gform').querySelectorAll('fieldset')].map(s=>Object.fromEntries([...s.querySelectorAll('input')].map(i=>[i.name,i.value])));
+  try{
+    const r=await fetch('goals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(goals)});
+    if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Не удалось сохранить.');
+    S.goals.forEach((g,i)=>{const n=goals[i];g.title=n.title.trim();g.target=+n.target;g.due=n.due||null;if(g.type==='debt')g.done=+n.repaid||0;delete g.need_monthly});
+    $('goals').innerHTML=S.goals.map(goal).join('');editing(false);
+  }catch(x){$('gerr').textContent=x instanceof TypeError?'Программа не отвечает. Проверьте, что её окно открыто.':x.message;$('save').disabled=false}
+};
+
+
+function open(name,focus){
+  tab=name;for(const k in TABS){const on=k===name;$('p-'+k).hidden=!on;const t=$('t-'+k);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus();if(on)t.scrollIntoView({block:'nearest',inline:'nearest'})}
+  if(S&&name==='overview')chart();
+}
+$('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" id="t-${k}" aria-controls="p-${k}">${n}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)open(b.id.slice(2))};
+$('tabs').onkeydown=e=>{const n=Object.keys(TABS),s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s)open(n[(n.indexOf(tab)+s+n.length)%n.length],true)};
+
 async function tick(){
   try{S=await load();render()}catch(e){if(!S){$('msg').hidden=false;$('msg').textContent=e instanceof TypeError?'Нет связи. Повторяю попытку.':e.message}else fresh()}
 }
-document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{series=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));chart()});
-$('fk').onchange=$('ft').oninput=()=>{shown=50;ops()};$('more').onclick=()=>{shown+=100;ops()};
-addEventListener('resize',()=>S&&chart());addEventListener('hashchange',()=>{S=null;tick()});
-tick();if(!window.__SNAPSHOT__)setInterval(tick,LOCAL?5000:90000);setInterval(fresh,30000);
+const press=(sel,b)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{series=+b.dataset.c;press('[data-c]',b);chart()});
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;rshown=30;press('[data-g]',b);results()});
+$('span').value=span;$('span').onchange=()=>{span=+$('span').value;chart()};
+const flip=n=>{const d=at(month+'-15');d.setUTCMonth(d.getUTCMonth()+n);month=iso(d).slice(0,7);calendar()};
+$('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1);$('rmore').onclick=()=>{rshown+=60;results()};
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){$('fk').value='';$('ft').value='';$('fd').value=b.dataset.d;shown=50;ops();open('ops')}};
+$('fk').onchange=$('ft').oninput=$('fd').onchange=()=>{shown=50;ops()};$('more').onclick=()=>{shown+=100;ops()};
+$('freset').onclick=()=>{$('fk').value=$('ft').value=$('fd').value='';shown=50;ops()};
+addEventListener('resize',()=>{if(S){chart();calendar()}});addEventListener('hashchange',()=>{S=null;tick()});
+open('overview');tick();if(!window.__SNAPSHOT__)setInterval(tick,LOCAL?5000:90000);setInterval(fresh,30000);
 </script>
 </body>
 </html>
