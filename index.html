@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Портфель</title>
+<style>
+:root{color-scheme:light;--page:#f5f6f7;--surface:#fff;--ink:#191919;--muted:#666;--line:#e4e5e7;--series:#257de0;--up:#006c10;--down:#c02a2b;--track:#e9ebee}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--ink:#efefef;--muted:#9c9c9c;--line:#303030;--series:#338ced;--up:#3ccb52;--down:#f07a7b;--track:#2c2c2c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+h1{font-size:22px;margin:0;font-weight:650}
+h2{font-size:16px;margin:0;font-weight:650}
+.muted,small{color:var(--muted)}small{font-size:13px}
+.stale{color:var(--down);font-weight:600}
+section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
+.head{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:20px}
+.top b{display:block;font-size:22px;font-weight:650;margin:2px 0;white-space:nowrap}
+.top div:first-child b{font-size:34px;line-height:1.15}
+.up{color:var(--up)}.down{color:var(--down)}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.goals b{font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--track);margin:10px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--series);border-radius:0 4px 4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);font-size:13px;text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.l{text-align:left}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
+td small{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 11px}
+button{cursor:pointer}button[aria-pressed=true]{border-color:var(--series);box-shadow:inset 0 0 0 1px var(--series)}
+:focus-visible{outline:2px solid var(--series);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+#chart{position:relative}#chart svg{display:block;width:100%;height:240px}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:13px;white-space:nowrap}
+#more{margin-top:14px}
+#msg{padding:60px 0;text-align:center}
+.demo{border-color:var(--series)}
+@media(max-width:760px){main{padding:18px 12px 40px}section{padding:16px}.top{grid-template-columns:1fr 1fr}.top div:first-child{grid-column:1/-1}.top b{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+<p id="msg">Загружаю данные…</p>
+<div id="app" hidden>
+<header><h1 id="title"></h1><span id="fresh" class="muted" role="status"></span></header>
+<section id="demo" class="demo" hidden><b>Демо.</b> Все суммы, сделки и инструменты на этой странице выдуманы.</section>
+<section class="top" id="top"></section>
+<section><div class="head"><h2 id="ctitle"></h2><div class="controls">
+<button data-c="result" aria-pressed="true">Результат</button><button data-c="value" aria-pressed="false">Стоимость счёта</button></div></div>
+<div id="chart"></div></section>
+<section><div class="head"><h2>Цели</h2></div><div class="goals" id="goals"></div></section>
+<section><div class="head"><h2>Открытые позиции</h2><small id="expo"></small></div><div class="scroll" id="pos"></div></section>
+<section><div class="head"><h2>По месяцам</h2><small>Комиссии и плечо уже учтены в общем результате</small></div><div class="scroll" id="months"></div></section>
+<section><div class="head"><h2>Операции</h2><div class="controls">
+<select id="fk" aria-label="Тип операции"></select><input id="ft" placeholder="Тикер" aria-label="Тикер" size="9"></div></div>
+<div class="scroll" id="ops"></div><button id="more">Показать ещё</button></section>
+<p><small>Данные приходят из API Т-Инвестиций через программу на компьютере владельца счёта. Это не документ брокера: сверить цифры можно по официальному брокерскому отчёту за тот же период.</small></p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
+const KINDS={deposit:'Пополнения',withdraw:'Выводы',trade:'Сделки',fee:'Комиссии',margin:'Плата за плечо',futures:'Расчёты по фьючерсам',tax:'Налоги',other:'Прочее'};
+const nf=(v,d=0)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d}).format(v||0).replace('-','−');
+const rub=v=>nf(v)+' ₽', sign=v=>(v>0?'+':'')+rub(v), cls=v=>v>0?'up':v<0?'down':'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=s=>new Date(s+'T12:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const stamp=s=>new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
+const price=v=>nf(v,Math.abs(v)<100?2:Math.abs(v)<10000?1:0);
+let S=null,series='result',shown=50;
+
+async function load(){
+  if(window.__SNAPSHOT__)return window.__SNAPSHOT__;
+  if(LOCAL){const s=await(await fetch('snapshot.json',{cache:'no-store'})).json();if(!s.time)throw Error('Собираю данные со счёта. При первом запуске это занимает до пары минут.');return s}
+  const key=location.hash.slice(1);
+  if(!key)throw Error('Ссылка неполная. Откройте её целиком, вместе с частью после знака #.');
+  const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1];
+  let r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/snapshot.json?ref=data`,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).catch(()=>null);
+  if(!r||!r.ok)r=await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/data/snapshot.json`,{cache:'no-store'});
+  if(!r.ok)throw Error('Данные ещё не опубликованы. Попробуйте через несколько минут.');
+  const box=await r.json(),b=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  let plain;
+  try{
+    const k=await crypto.subtle.importKey('raw',b(key.replace(/-/g,'+').replace(/_/g,'/')),'AES-GCM',false,['decrypt']);
+    plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(box.iv)},k,b(box.ct));
+  }catch{throw Error('Ссылка больше не действует. Попросите у владельца новую.')}
+  return new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+}
+
+function table(cols,rows,empty){
+  if(!rows.length)return`<span class="muted">${empty}</span>`;
+  return`<table><thead><tr>${cols.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map((c,i)=>Array.isArray(c)?`<td class="${cols[i][1]||''} ${c[1]}">${c[0]}</td>`:`<td class="${cols[i][1]||''}">${c}</td>`).join('')+'</tr>').join('')}</tbody></table>`;
+}
+
+function fresh(){
+  if(!S)return;
+  const min=Math.floor((Date.now()-new Date(S.time))/6e4),old=min>10&&!S.demo;
+  $('fresh').className=old?'stale':'muted';
+  $('fresh').textContent=(old?'Данные устарели, программа владельца не запущена. Последние: ':'Обновлено ')+stamp(S.time)+' МСК';
+}
+
+function goal(g){
+  const p=g.done/g.target*100,left=g.target-g.done;let note='';
+  if(g.type==='capital')note=(left>0?`Осталось ${rub(left)} до ${day(g.due).replace(/\.$/,'')}.`:'Цель достигнута.')+(g.need_monthly?` Без пополнений нужно +${nf(g.need_monthly*100,1)}% в месяц.`:'');
+  else if(g.type==='recover')note=`Считаем с ${day(g.base_date)} от ${rub(g.base_value)}, пополнения не учитываются как прибыль. Осталось ${rub(left)}.`;
+  else note=left>0?`Вернуть до ${day(g.due).replace(/\.$/,'')}.`:'Возвращено.';
+  return`<div><b>${esc(g.title)}</b><div class="bar" role="img" aria-label="${nf(p,1)}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="${g.done<0?'down':''}">${rub(g.done)}</span> <span class="muted">из ${rub(g.target)}, ${nf(p,1)}%</span><br><small>${note}</small></div>`;
+}
+
+function ticks(lo,hi){const raw=(hi-lo)/4||1,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(x=>x*m>=raw)*m,o=[];for(let v=Math.floor(lo/st)*st;v<hi+st;v+=st)o.push(v);return o}
+
+function chart(){
+  $('ctitle').textContent=series==='result'?'Результат без учёта пополнений и выводов':'Стоимость счёта вместе с пополнениями';
+  const box=$('chart'),pts=S.curve,W=box.clientWidth||900,H=240,R=16,T=14,B=26;
+  if(pts.length<2){box.innerHTML='<span class="muted">График появится, когда накопится хотя бы два дня данных.</span>';return}
+  const v=pts.map(p=>p[series]),x0=pts.map(p=>+new Date(p.date));
+  let lo=Math.min(...v),hi=Math.max(...v);if(lo===hi){lo-=1;hi+=1}
+  const tk=ticks(lo,hi);lo=tk[0];hi=tk[tk.length-1];
+  const lab=t=>Math.max(Math.abs(lo),Math.abs(hi))>=10000?nf(t/1000,t%1000?1:0)+' тыс.':nf(t),L=Math.max(...tk.map(t=>lab(t).length))*7+12;
+  const X=i=>L+(x0[i]-x0[0])/(x0.at(-1)-x0[0])*(W-L-R),Y=n=>T+(hi-n)/(hi-lo)*(H-T-B),n=pts.length-1;
+  const path=pts.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(v[i]).toFixed(1)}`).join('');
+  const short=s=>new Date(s+'T12:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${$('ctitle').textContent}: сейчас ${rub(v[n])}">
+  ${tk.map(t=>`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end" font-size="12" fill="var(--muted)">${lab(t)}</text>`).join('')}
+  <text x="${L}" y="${H-6}" font-size="12" fill="var(--muted)">${short(pts[0].date)}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--muted)">${short(pts[n].date)}</text>
+  <path d="${path}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <line id="cross" y1="${T}" y2="${H-B}" stroke="var(--muted)" visibility="hidden"/><circle id="dot" cx="${X(n)}" cy="${Y(v[n])}" r="4.5" fill="var(--series)" stroke="var(--surface)" stroke-width="2"/></svg><div id="tip" hidden></div>`;
+  const move=i=>{const x=X(i);$('dot').setAttribute('cx',x);$('dot').setAttribute('cy',Y(v[i]));$('cross').setAttribute('x1',x);$('cross').setAttribute('x2',x);$('cross').setAttribute('visibility','visible');
+    const t=$('tip');t.hidden=false;t.innerHTML=`<b>${pts[i].approx?'≈ ':''}${rub(v[i])}</b><br><span class="muted">${day(pts[i].date)}</span>`;t.style.left=Math.max(0,Math.min(W-t.offsetWidth,x-t.offsetWidth/2))+'px'};
+  box.onpointermove=e=>{const px=e.clientX-box.getBoundingClientRect().left;let b=0;pts.forEach((_,i)=>{if(Math.abs(X(i)-px)<Math.abs(X(b)-px))b=i});move(b)};
+  box.onpointerleave=()=>{$('tip').hidden=true;$('cross').setAttribute('visibility','hidden');$('dot').setAttribute('cx',X(n));$('dot').setAttribute('cy',Y(v[n]))};
+}
+
+function ops(){
+  const k=$('fk').value,t=$('ft').value.trim().toUpperCase();
+  const rows=S.ops.filter(o=>(!k||o[1]===k)&&(!t||o[3].toUpperCase().includes(t)));
+  $('ops').innerHTML=table([['Дата, МСК','l'],['Операция','l'],['Тикер','l'],['Кол-во'],['Цена'],['Сумма, ₽']],
+    rows.slice(0,shown).map(o=>[stamp(o[0]),esc(o[2]),esc(o[3]),o[1]==='trade'?nf(o[4]):'',o[1]==='trade'?price(o[5]):'',[(o[6]>0?'+':'')+nf(o[6],2),o[1]==='trade'?'':cls(o[6])]]),'Таких операций нет.');
+  $('more').hidden=rows.length<=shown;$('more').textContent=`Показать ещё (осталось ${nf(rows.length-shown)})`;
+}
+
+function render(){
+  document.title=S.title;$('title').textContent=S.title;$('demo').hidden=!S.demo;$('msg').hidden=true;$('app').hidden=false;fresh();
+  $('top').innerHTML=[['Результат с '+day(S.stats_from),sign(S.result),cls(S.result),`Внесено минус выведено: ${rub(S.net)}`],
+    ['Стоимость счёта',rub(S.value),'','Деньги и позиции на счёте'],
+    ['За сегодня',sign(S.day),cls(S.day),`${S.day_pct>0?'+':''}${nf(S.day_pct,2)}%`],
+    ['Плечо',S.leverage==null?'нет данных':nf(S.leverage,1)+'x','','Позиции к стоимости счёта']]
+    .map(c=>`<div><span class="muted">${c[0]}</span><b class="${c[2]}">${c[1]}</b><small>${c[3]}</small></div>`).join('');
+  if(!$('chart').matches(':hover'))chart();
+  $('goals').innerHTML=S.goals.map(goal).join('');
+  $('expo').textContent=S.positions.length?`Всего на ${rub(S.exposure)}`:'';
+  $('pos').innerHTML=table([['Инструмент','l'],['Сторона','l'],['Кол-во'],['Средняя'],['Сейчас'],['Объём, ₽'],['Прибыль, ₽']],
+    S.positions.map(p=>[`${esc(p.ticker)}<small>${esc(p.name)}</small>`,p.qty<0?'Шорт':'Лонг',nf(Math.abs(p.qty)),price(p.avg),price(p.price),nf(Math.abs(p.value)),[(p.pnl>0?'+':'')+nf(p.pnl),cls(p.pnl)]]),'Открытых позиций нет.');
+  const m=k=>r=>nf(r[k]||0);
+  const row=(n,r)=>[n,m('trades')(r),m('deposit')(r),m('withdraw')(r),m('fee')(r),m('margin')(r),m('futures')(r),m('tax')(r)];
+  $('months').innerHTML=table([['Месяц','l'],['Сделок'],['Пополнения'],['Выводы'],['Комиссии'],['Плечо'],['Фьючерсы'],['Налоги']],
+    [...S.months.map(r=>row(new Date(r.m+'-15').toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),r)),row('<b>Всего</b>',S.sums)],'Нет операций.');
+  if(!$('fk').options.length)$('fk').innerHTML='<option value="">Все операции</option>'+Object.entries(KINDS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+  ops();
+}
+
+async function tick(){
+  try{S=await load();render()}catch(e){if(!S){$('msg').hidden=false;$('msg').textContent=e instanceof TypeError?'Нет связи. Повторяю попытку.':e.message}else fresh()}
+}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{series=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));chart()});
+$('fk').onchange=$('ft').oninput=()=>{shown=50;ops()};$('more').onclick=()=>{shown+=100;ops()};
+addEventListener('resize',()=>S&&chart());addEventListener('hashchange',()=>{S=null;tick()});
+tick();if(!window.__SNAPSHOT__)setInterval(tick,LOCAL?5000:90000);setInterval(fresh,30000);
+</script>
+</body>
+</html>
