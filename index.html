@@ -47,7 +47,9 @@ button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button[aria-pre
 #cal button i{font-style:normal;color:var(--ink)}#cal button.now{border-color:var(--series)}
 #more{margin-top:14px}#msg{padding:60px 0;text-align:center}#demo{border-color:var(--series);margin-bottom:12px}
 .notice{margin-bottom:12px}
-#gform fieldset{margin:0}#gform label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}#gform input{display:block;width:100%;margin-top:3px}
+#gform .row{margin:0}#gform label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}#gform :is(input,select){display:block;width:100%;margin-top:3px}
+#share p{margin:0 0 10px}#share input,#send textarea{width:100%;margin:4px 0 10px}#send textarea{font:13px/1.4 ui-monospace,Consolas,monospace;height:84px;color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:7px;padding:8px}
+.acts{margin-top:12px;display:flex;gap:6px}a.btn{display:inline-block;text-decoration:none;font-size:14px;border-radius:7px;padding:6px 11px;background:#2370cd;color:#fff}
 #save{background:#2370cd;border-color:#2370cd;color:#fff}#gerr{color:var(--down)}
 @media(max-width:900px){.c5{grid-template-columns:repeat(6,1fr)}.c5>*{grid-column:span 2}.c5>:nth-child(n+4){grid-column:span 3}.split,.half{grid-template-columns:minmax(0,1fr)}.c4{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#daystats :is(th,td),#sums :is(th,td){white-space:normal;padding-left:6px;padding-right:0}#daystats td:first-child,#sums td:first-child{padding-left:0}#sums td+td{white-space:nowrap}main{padding:16px 12px 40px}.card{padding:12px 13px}.c5>*{grid-column:span 3}.c5>:nth-child(5){grid-column:span 6}.num b{font-size:18px}.row{gap:8px;margin-bottom:8px}#cal{gap:3px}#cal button{min-height:50px;padding:4px}#cal button b{font-size:11px}}
@@ -89,7 +91,12 @@ button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button[aria-pre
 <div class="card"><div class="head"><h2>По инструментам</h2><small class="since"></small></div><div class="scroll" id="instr"></div></div>
 <div class="card"><div class="head"><h2>Из чего складывается</h2></div><div class="scroll" id="sums"></div></div></div></div>
 
-<div role="tabpanel" id="p-goals" aria-labelledby="t-goals"><div class="head"><h2>Цели</h2><button id="edit" hidden>Изменить</button></div><div class="row c3" id="goals"></div><form id="gform" hidden></form></div>
+<div role="tabpanel" id="p-goals" aria-labelledby="t-goals"><div class="head"><h2>Цели</h2><button id="add" hidden>Добавить цель</button></div>
+<div id="wait" class="card notice" hidden></div>
+<form id="gform" class="card notice" hidden></form>
+<div class="row c3" id="goals"></div>
+<div id="share" class="card notice" hidden></div>
+<div class="card"><div class="head"><h2>Журнал правок</h2></div><div class="scroll" id="journal"></div></div></div>
 
 <p><small>Данные приходят из API Т-Инвестиций через программу на компьютере владельца счёта. Это не документ брокера: сверить цифры можно по официальному брокерскому отчёту за тот же период. Прошлые дни рассчитаны по операциям и ценам закрытия.</small></p>
 </div>
@@ -110,12 +117,13 @@ const monday=s=>shift(s,-((at(s).getUTCDay()+6)%7));
 const stamp=s=>new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
 const mskDay=s=>new Date(+new Date(s)+108e5).toISOString().slice(0,10);
 const price=v=>nf(v,Math.abs(v)<100?2:Math.abs(v)<10000?1:0);
+const exact=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:9}).format(v||0).replace('-','−');
 let S=null,series=2,span=90,shown=50,rshown=30,group='m',month='',tab='overview';
 
 async function load(){
   if(window.__SNAPSHOT__)return window.__SNAPSHOT__;
   if(LOCAL){const s=await(await fetch('snapshot.json',{cache:'no-store'})).json();if(!s.time)throw Error('Собираю данные со счёта. При первом запуске это занимает до пары минут.');return s}
-  const key=location.hash.slice(1);
+  const key=location.hash.slice(1).split('.')[0];
   if(!key)throw Error('Ссылка неполная. Откройте её целиком, вместе с частью после знака #.');
   const owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1];
   let r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/snapshot.json?ref=data`,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).catch(()=>null);
@@ -158,8 +166,8 @@ function goal(g){
   const p=g.done/g.target*100,left=g.target-g.done;let note='';
   if(g.type==='capital')note=(left>0?`Осталось ${rub(left)}${till(g)}.`:'Цель достигнута.')+(g.need_monthly?` Без пополнений нужно +${nf(g.need_monthly*100,1)}% в месяц.`:'');
   else if(g.type==='recover')note=`Считаем с ${day(g.base_date)} от ${rub(g.base_value)}, пополнения не учитываются как прибыль. Осталось ${rub(left)}${till(g)}.`;
-  else note=left>0?`Осталось вернуть ${rub(left)}${till(g)}.`:'Возвращено.';
-  return`<div class="card"><b>${esc(g.title)}</b><div class="bar" role="img" aria-label="${nf(p,1)}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="${g.done<0?'down':''}">${rub(g.done)}</span> <span class="muted">из ${rub(g.target)}, ${nf(p,1)}%</span><br><small>${note}</small></div>`;
+  else note=left>0?`Осталось ${g.type==='debt'?'вернуть':'накопить'} ${rub(left)}${till(g)}.`:g.type==='debt'?'Возвращено.':'Накоплено.';
+  return`<div class="card"><b>${esc(g.title)}</b><div class="bar" role="img" aria-label="${nf(p,1)}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="${g.done<0?'down':''}">${rub(g.done)}</span> <span class="muted">из ${rub(g.target)}, ${nf(p,1)}%</span><br><small>${note}</small>${canEdit()?`<div class="acts"><button data-edit="${esc(g.id)}">Изменить</button><button data-del="${esc(g.id)}">Удалить</button></div>`:''}</div>`;
 }
 
 function ticks(lo,hi){const raw=(hi-lo)/4||1,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(x=>x*m>=raw)*m,o=[];for(let v=Math.floor(lo/st)*st;v<hi+st;v+=st)o.push(v);return o}
@@ -222,8 +230,11 @@ function dayStats(){
     ['Лучший день, '+brief(best[D]),money(best[PNL])],['Худший день, '+brief(worst[D]),money(worst[PNL])],['Наибольшая просадка',money(fall)]],'');
 }
 
-const POS=[['Инструмент','l'],['Сторона','l'],['Кол-во'],['Средняя'],['Сейчас'],['Объём, ₽'],['Прибыль, ₽']];
-const posRow=p=>[`${esc(p.ticker)}<small>${esc(p.name)}</small>`,p.qty<0?'Шорт':'Лонг',nf(Math.abs(p.qty)),price(p.avg),price(p.price),nf(Math.abs(p.value)),money(p.pnl)];
+const POS=[['Инструмент','l'],['Сторона','l'],['Кол-во'],['Средняя'],['Сейчас'],['От средней'],['Прибыль, ₽'],['Объём, ₽']];
+// Для шорта рост цены даёт минус: знак совпадает с прибылью.
+const change=p=>p.avg>0?(p.price/p.avg-1)*100*(p.qty<0?-1:1):null;
+const pct=p=>{const c=change(p);return c==null?'нет данных':[plus(c,2)+'%',cls(c)]};
+const posRow=p=>[`${esc(p.ticker)}<small>${esc(p.name)}</small>`,p.qty<0?'Шорт':'Лонг',nf(Math.abs(p.qty)),`${exact(p.avg)} ${p.unit}`,`${exact(p.price)} ${p.unit}`,pct(p),money(p.pnl),nf(Math.abs(p.value))];
 
 function ops(){
   const k=$('fk').value,t=$('ft').value.trim().toUpperCase(),d=$('fd').value;
@@ -244,7 +255,7 @@ function render(){
   $('account').innerHTML=card('Стоимость счёта',rub(S.value),'деньги и позиции')+card('Объём позиций',rub(S.exposure),`открыто: ${S.positions.length}`)
     +card('Плечо',S.leverage==null?'нет данных':nf(S.leverage,1)+'x','позиции к стоимости счёта')+card('По открытым позициям',sign(pnl),'прибыль или убыток',cls(pnl));
   if(!$('chart').matches(':hover'))chart();
-  $('pos-top').innerHTML=table([['Инструмент','l'],['Объём, ₽'],['Прибыль, ₽']],S.positions.slice(0,6).map(p=>[`${esc(p.ticker)}<small>${p.qty<0?'Шорт':'Лонг'}, ${nf(Math.abs(p.qty))} шт.</small>`,nf(Math.abs(p.value)),money(p.pnl)]),'Открытых позиций нет.');
+  $('pos-top').innerHTML=table([['Инструмент','l'],['Объём, ₽'],['От средней'],['Прибыль, ₽']],S.positions.slice(0,6).map(p=>[`${esc(p.ticker)}<small>${p.qty<0?'Шорт':'Лонг'}, ${nf(Math.abs(p.qty))} шт.</small>`,nf(Math.abs(p.value)),pct(p),money(p.pnl)]),'Открытых позиций нет.');
   $('days-top').innerHTML=table([['День','l'],['Сделок'],['Результат, ₽']],S.days.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5).slice(-6).reverse().map(r=>[brief(r[D]),nf(r[TRADES]),money(r[PNL])]),'Пока нет данных.');
   $('gap').hidden=S.days_from===S.first_day;
   $('gap').textContent=S.days_from?`Результаты по дням показаны с ${day(S.days_from)}. За более ранний срок расчёт не сошёлся с остатками счёта, поэтому он скрыт.`:'Расчёт прошлых дней не сошёлся с остатками счёта, поэтому он скрыт. Новые дни появятся, пока программа работает ежедневно.';
@@ -258,28 +269,103 @@ function render(){
   const line=(n,i)=>[n,money(col(A,i)),money(col('',i))];
   $('sums').innerHTML=table([['','l'],[`С ${day(A)}`],['Весь срок']],[['Бумаги: сделки и переоценка',money(rest(S.result,A)),money(rest(S.result_all,''))],line('Расчёты по фьючерсам',FUT),line('Комиссии',FEE),line('Плата за плечо',MARGIN),line('Налоги',TAX),line('Дивиденды и прочее',OTHER),
     ['<b>Итого результат</b>',money(S.result),money(S.result_all)],['Сделок',nf(col(A,TRADES)),nf(col('',TRADES))]],'');
-  $('goals').innerHTML=S.goals.map(goal).join('');$('edit').hidden=!LOCAL||S.demo||!$('gform').hidden;
+  $('goals').innerHTML=S.goals.map(goal).join('');journal();rights();
   if(!$('fk').options.length)$('fk').innerHTML='<option value="">Все операции</option>'+Object.entries(KINDS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
   ops();
 }
 
-function editing(on){$('gform').hidden=!on;$('goals').hidden=on;$('edit').hidden=on}
-$('edit').onclick=()=>{
-  const f=(n,l,t,v,x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
-  $('gform').innerHTML='<div class="row c3">'+S.goals.map(g=>`<fieldset class="card">${f('title','Название','text',g.title,'required maxlength="80"')}${f('target','Сумма, ₽','number',g.target,'required min="1" step="any"')}${g.type==='debt'?f('repaid','Уже возвращено, ₽','number',g.done,'min="0" step="any"'):''}${f('due','Срок','date',g.due)}</fieldset>`).join('')+'</div><div class="controls"><button id="save">Сохранить</button><button type="button" id="cancel">Отмена</button><span id="gerr" role="alert"></span></div>';
-  $('cancel').onclick=()=>editing(false);editing(true);$('gform').querySelector('input').focus();
-};
-$('gform').onsubmit=async e=>{
-  e.preventDefault();$('save').disabled=true;$('gerr').textContent='';
-  const goals=[...$('gform').querySelectorAll('fieldset')].map(s=>Object.fromEntries([...s.querySelectorAll('input')].map(i=>[i.name,i.value])));
-  try{
-    const r=await fetch('goals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(goals)});
-    if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||'Не удалось сохранить.');
-    S.goals.forEach((g,i)=>{const n=goals[i];g.title=n.title.trim();g.target=+n.target;g.due=n.due||null;if(g.type==='debt')g.done=+n.repaid||0;delete g.need_monthly});
-    $('goals').innerHTML=S.goals.map(goal).join('');editing(false);
-  }catch(x){$('gerr').textContent=x instanceof TypeError?'Программа не отвечает. Проверьте, что её окно открыто.':x.message;$('save').disabled=false}
-};
+// ---------- правка целей ----------
+const HOW={debt:'Вернуть долг, отмечаю вручную',save:'Накопить, отмечаю вручную',capital:'Стоимость счёта, считается сама',recover:'Прибыль от торговли с сегодняшнего дня, считается сама'};
+const ACTS={add:'Добавлена',edit:'Изменена',delete:'Удалена'};
+const editKey=()=>LOCAL?'':location.hash.slice(1).split('.')[1]||'';
+const bytes=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let editable=false,armed='';
+const canEdit=()=>editable||S.demo;
+const pending=()=>{try{return JSON.parse(localStorage.getItem('pending')||'[]')}catch{return[]}};
+const keep=p=>{try{localStorage.setItem('pending',JSON.stringify(p))}catch{}};
 
+async function checkRights(){
+  if(LOCAL){editable=true;return}
+  const k=editKey();editable=false;
+  if(!k||!S.edit_id)return;
+  try{
+    const head=new TextEncoder().encode('goals:'),raw=bytes(k),all=new Uint8Array(head.length+raw.length);all.set(head);all.set(raw,head.length);
+    const h=new Uint8Array(await crypto.subtle.digest('SHA-256',all));
+    editable=[...h].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12)===S.edit_id;
+  }catch{}
+}
+function rights(){
+  $('add').hidden=!canEdit()||!$('gform').hidden;
+  const done=new Set(S.journal.map(j=>j.id)),left=pending().filter(p=>!done.has(p.id)&&Date.now()-p.at<864e5);
+  if(!LOCAL&&!S.demo)keep(left);
+  const lost=editKey()&&!editable&&!S.demo;
+  if(lost){$('wait').hidden=false;$('wait').textContent='Право правки отозвано или ещё не опубликовано. Просмотр работает как обычно.'}
+  else if(!$('wait').querySelector('#send')){$('wait').hidden=!left.length;if(left.length)$('wait').textContent=`Ждут, пока программа владельца их примет: ${left.map(p=>p.what).join('; ')}. Если правку не отправили или она отклонена, повторите её.`}
+}
+function journal(){
+  const val=(f,v)=>v==null||v===''?'пусто':f==='Срок'?day(v):typeof v==='number'?rub(v):esc(v);
+  $('journal').innerHTML=table([['Когда, МСК','l'],['Кто','l'],['Цель','l'],['Что сделано','l']],S.journal.map(j=>[stamp(j.time),esc(j.who),esc(j.title),
+    ACTS[j.action]+(j.action==='edit'?'. ':'')+(j.action==='edit'?j.changes.map(c=>`${esc(c[0])}: ${val(c[0],c[1])} → ${val(c[0],c[2])}`).join('; '):j.changes.filter(c=>c[0]!=='Название').map(c=>`, ${esc(c[0]).toLowerCase()} ${val(c[0],j.action==='add'?c[2]:c[1])}`).join(''))]),'Правок ещё не было.');
+}
+async function post(path,data){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(()=>{throw Error('Программа не отвечает. Проверьте, что её окно открыто.')});
+  const a=await r.json().catch(()=>({}));if(!r.ok)throw Error(a.error||'Не удалось сохранить.');return a;
+}
+async function submit(edit,what){
+  if(S.demo)throw Error('Это демо, правки здесь не сохраняются.');
+  edit.id=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(LOCAL){await post('goals',edit);setTimeout(tick,1500);return}
+  const k=await crypto.subtle.importKey('raw',bytes(editKey()),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('goal-edit')},k,new TextEncoder().encode(JSON.stringify(edit))));
+  const code='GOAL:'+btoa(String.fromCharCode(...iv,...ct)),owner=location.hostname.split('.')[0],repo=location.pathname.split('/')[1];
+  keep([...pending(),{id:edit.id,what,at:Date.now()}]);
+  $('wait').hidden=false;
+  $('wait').innerHTML=`<div id="send"><p style="margin-top:0"><b>Осталось отправить: ${esc(what)}</b></p><p>Через GitHub правка применится сама за несколько минут, пока у владельца работает программа. Нужен аккаунт GitHub, его имя будет видно публично, содержимое правки зашифровано. На открывшейся странице нажмите кнопку создания.</p>
+  <p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/${owner}/${repo}/issues/new?title=${encodeURIComponent('Правка цели')}&body=${encodeURIComponent(code)}">Отправить через GitHub</a></p>
+  <p>Без аккаунта: скопируйте код и пришлите владельцу в мессенджере, он вставит его на своей странице.</p><textarea readonly aria-label="Код правки">${code}</textarea>
+  <div class="controls"><button id="copy">Скопировать код</button><button id="sent">Готово</button></div></div>`;
+  $('copy').onclick=async()=>{const t=$('wait').querySelector('textarea');try{await navigator.clipboard.writeText(t.value);$('copy').textContent='Скопировано'}catch{t.select()}};
+  $('sent').onclick=()=>{$('wait').innerHTML='';rights()};
+}
+function closeForm(){$('gform').hidden=true;$('add').hidden=!canEdit()}
+function form(g){
+  const f=(n,l,t,v,x='')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`,manual=k=>k==='debt'||k==='save';
+  $('gform').innerHTML=`<div class="head"><h2>${g?'Изменить цель':'Новая цель'}</h2></div><div class="row c3">${g?'':`<label>Как считать<select name="type">${Object.entries(HOW).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>`}
+  ${f('title','Название','text',g?.title,'required maxlength="80"')}${f('target','Сумма, ₽','number',g?.target,'required min="0.01" step="any"')}<span id="rep">${f('repaid','Уже отмечено, ₽','number',g&&manual(g.type)?g.done:0,'min="0" step="any"')}</span>${f('due','Срок, можно не указывать','date',g?.due)}</div>
+  <div class="controls"><button id="save">Сохранить</button><button type="button" id="cancel">Отмена</button><span id="gerr" role="alert"></span></div>`;
+  const sel=$('gform').querySelector('select'),show=()=>$('rep').hidden=!manual(g?g.type:sel.value);show();if(sel)sel.onchange=show;
+  $('cancel').onclick=closeForm;$('gform').hidden=false;$('add').hidden=true;$('gform').querySelector('[name=title]').focus();
+  $('gform').onsubmit=async e=>{
+    e.preventDefault();$('save').disabled=true;$('gerr').textContent='';
+    const fields=Object.fromEntries(new FormData($('gform')));
+    try{await submit(g?{action:'edit',goal:g.id,fields}:{action:'add',fields},(g?'изменить «':'добавить «')+fields.title+'»');closeForm()}
+    catch(x){$('gerr').textContent=x.message;$('save').disabled=false}
+  };
+}
+$('add').onclick=()=>form(null);
+$('goals').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const g=S.goals.find(x=>x.id===(b.dataset.edit||b.dataset.del));if(!g)return;
+  if(b.dataset.edit){form(g);return}
+  if(armed!==g.id){armed=g.id;b.textContent='Точно удалить?';setTimeout(()=>{armed='';if(b.isConnected)b.textContent='Удалить'},4000);return}
+  armed='';b.disabled=true;
+  try{await submit({action:'delete',goal:g.id},`удалить «${g.title}»`)}catch(x){b.disabled=false;b.textContent=x.message}
+};
+// Доступ кредитора: блок есть только на локальной странице владельца.
+async function share(action){
+  const box=$('share');
+  try{
+    const a=await post('access',{action});
+    box.innerHTML=`<div class="head"><h2>Доступ кредитора</h2></div><label>Ссылка только для просмотра<input readonly value="${esc(a.view)}"></label>
+    ${a.edit?`<label>Ссылка с правом менять цели<input readonly value="${esc(a.edit)}"></label><p><small>По ней можно менять только цели. Сделки, деньги и токены недоступны. Кто угодно с этой ссылкой сможет править цели.</small></p>
+    <label>Код правки от кредитора, если он прислал его в мессенджере<input id="code" placeholder="GOAL:…"></label><div class="controls"><button id="apply">Применить код</button><button id="off">Отозвать право правки</button><span id="serr" role="alert"></span></div>`
+    :`<p>Сейчас кредитор может только смотреть.</p><div class="controls"><button id="on">Разрешить менять цели</button><span id="serr" role="alert"></span></div>`}`;
+    box.querySelectorAll('input[readonly]').forEach(i=>i.onfocus=()=>i.select());
+    if(a.edit){$('off').onclick=()=>share('off');$('apply').onclick=async()=>{try{await post('code',{code:$('code').value});$('code').value='';$('serr').textContent='Принято.';setTimeout(tick,1500)}catch(x){$('serr').textContent=x.message}}}
+    else $('on').onclick=()=>share('on');
+  }catch(x){box.innerHTML=`<div class="head"><h2>Доступ кредитора</h2></div><span class="muted">${esc(x.message)}</span>`}
+  box.hidden=false;
+}
 
 function open(name,focus){
   tab=name;for(const k in TABS){const on=k===name;$('p-'+k).hidden=!on;const t=$('t-'+k);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus();if(on)t.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -290,7 +376,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)open(b.id.slic
 $('tabs').onkeydown=e=>{const n=Object.keys(TABS),s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s)open(n[(n.indexOf(tab)+s+n.length)%n.length],true)};
 
 async function tick(){
-  try{S=await load();render()}catch(e){if(!S){$('msg').hidden=false;$('msg').textContent=e instanceof TypeError?'Нет связи. Повторяю попытку.':e.message}else fresh()}
+  try{S=await load();await checkRights();if(LOCAL&&!S.demo&&$('share').hidden)share('show');if(armed)fresh();else render()}catch(e){if(!S){$('msg').hidden=false;$('msg').textContent=e instanceof TypeError?'Нет связи. Повторяю попытку.':e.message}else fresh()}
 }
 const press=(sel,b)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{series=+b.dataset.c;press('[data-c]',b);chart()});
