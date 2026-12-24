@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{font-weight:500;color:var(--muted);font-size:13px;text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td{border-bottom:0}
 .l{text-align:left}th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
-td small{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+td:not(.l) small{margin-left:auto}td small{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 button,select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 11px}
 button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{border-color:var(--series);box-shadow:inset 0 0 0 1px var(--series)}
 :focus-visible{outline:2px solid var(--series);outline-offset:2px}
@@ -96,6 +96,7 @@ button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button[aria-pre
 <div id="wait" class="card notice" hidden></div>
 <form id="gform" class="card notice" hidden></form>
 <div id="month2"></div>
+<div id="forecast"></div>
 <div class="row c3" id="goals"></div>
 <div id="share" class="card notice" hidden></div>
 <div class="card"><div class="head"><h2>Журнал правок</h2></div><div class="scroll" id="journal"></div></div></div>
@@ -166,24 +167,45 @@ function fresh(){
 const till=g=>g.due?' до '+day(g.due).replace(/\.$/,''):'';
 const monthOf=m=>at(m+'-15').toLocaleDateString('ru-RU',{month:'long',timeZone:'UTC'});
 function monthCard(){
-  const g=S.goals.find(x=>x.id===S.month_goal);if(!g)return'';
-  const p=g.plan,name=`Цель на ${monthOf(S.today.slice(0,7))}`;
-  if(!p)return`<div class="card notice"><b>${name}</b><br><small>${g.due?'Срок цели':'Чтобы её посчитать, укажите срок цели'} «${esc(g.title)}»${g.due?' уже прошёл.':'.'}</small></div>`;
-  const from=day(p.since),part=p.need?p.earned/p.need*100:100;
-  const how=g.type==='capital'?`(${nf(g.target)} − ${nf(p.start)} на счёте${p.deposit?` − ${nf(p.deposit)} × ${p.months} пополнений`:''}) ÷ ${p.months} мес. до срока`:`(${nf(g.target)} − ${nf(p.start)} уже отбито) ÷ ${p.months} мес. до срока`;
-  return`<div class="card notice"><div class="head" style="margin:0"><h2>${name}: ${p.need?`заработать ${rub(p.need)}`:'пополнений хватает, прибыль не обязательна'}</h2><small>по цели «${esc(g.title)}»</small></div>
+  const m=S.month,name=`Цель на ${monthOf(S.today.slice(0,7))}`,zero=!m.target,part=zero?(m.earned>=0?100:0):m.earned/m.target*100;
+  const state=zero?(m.earned>=0?'Пока выполняется.':`До нуля не хватает ${rub(-m.earned)}.`):m.earned>=m.target?'Цель месяца выполнена.':`Осталось ${rub(m.target-m.earned)}.`;
+  const why=m.manual?`Цель задана вручную на этот месяц. По реальному темпу было бы: ${m.auto?rub(m.auto):'не уйти в минус'}.`
+    :m.pace>0?`Это ваш реальный темп на начало месяца: ${sign(m.pace)} в месяц. В следующем месяце цель пересчитается по новым результатам.`
+    :`На начало месяца темп был ${sign(m.pace)} в месяц, поэтому первая цель: остановить убыток.`;
+  return`<div class="card notice"><div class="head" style="margin:0"><h2>${name}: ${zero?'не уйти в минус':`заработать ${rub(m.target)}`}</h2>${canEdit()?'<button data-plan>Изменить</button>':''}</div>
   <div class="bar" role="img" aria-label="${nf(part)}%"><i style="width:${Math.max(0,Math.min(100,part))}%"></i></div>
-  <b class="${cls(p.earned)}">${sign(p.earned)}</b> <span class="muted">заработано с ${from}, без пополнений и выводов${p.need?`. ${p.earned>=p.need?'Цель месяца выполнена':`Осталось ${rub(p.need-p.earned)}`}.`:'.'}</span><br>
-  <small>${p.need?`${how} = ${rub(p.need)}${p.pct==null?'':`, это ${nf(p.pct,1)}% к счёту за месяц`}. `:''}Считается один раз на начало месяца и меняется, только если изменить саму цель.</small></div>`;
+  <b class="${cls(m.earned)}">${sign(m.earned)}</b> <span class="muted">с ${day(m.since)}, без пополнений и выводов. ${state}</span><br><small>${why}</small></div>`;
+}
+// Дата при равномерном темпе. Темп null: данных мало; ноль или минус: цель недостижима.
+function eta(left,pace){
+  if(left<=0)return{t:'достигнута',ok:1};
+  if(pace==null)return{t:'мало данных'};
+  if(pace<=0)return{t:'недостижима',bad:1};
+  const months=left/pace;if(months>120)return{t:'больше 10 лет',bad:1};
+  const d=at(S.today);d.setUTCDate(d.getUTCDate()+Math.ceil(months*30.44));
+  return{t:'≈ '+monthName(iso(d).slice(0,7)).toLowerCase(),date:iso(d)};
+}
+const mainPace=()=>S.pace.recent??S.pace.all;
+function forecast(){
+  const p=S.pace,now=mainPace(),fits=S.goals.filter(g=>g.type==='capital'||g.type==='recover');
+  const cols=[['Текущий темп',now],['На 50% лучше',now==null?null:now>0?now*1.5:now],['Обычный месяц (медиана)',p.median]];
+  const cell=(g,v)=>{const e=eta(g.target-g.done,v);return[e.t+(e.date&&g.due&&e.date>g.due?'<small>позже срока</small>':''),e.bad?'down':'']};
+  const rows=[['<span class="muted">Прибыль в месяц</span>',...cols.map(c=>c[1]==null?'мало данных':[sign(c[1]),cls(c[1])])]];
+  for(const g of fits){
+    rows.push([`${esc(g.title)}<small>осталось ${rub(Math.max(0,g.target-g.done))}</small>`,...cols.map(c=>cell(g,c[1]))]);
+    if(g.deposit)rows.push([`${esc(g.title)} с пополнениями<small>плюс ${rub(g.deposit)} в месяц</small>`,...cols.map(c=>cell(g,c[1]==null?null:c[1]+g.deposit))]);
+  }
+  const src=p.recent!=null?`Текущий темп: средний результат за последние ${p.recent_days} дн.`:'По дням данных пока меньше 30, поэтому текущий темп взят за весь срок.';
+  return`<div class="card notice"><div class="head"><h2>Когда цели сбудутся при таком темпе</h2></div><div class="scroll">${table([['Цель','l'],...cols.map(c=>[c[0]])],rows,'')}</div>
+  <p style="margin:10px 0 0"><small>${src}${p.all==null?'':` За весь срок: ${sign(p.all)} в месяц.`}${p.median==null?'':` Медиана по ${p.median_months} полным месяцам.`} Пополнения в темп не входят. «Недостижима» значит, что при нулевом или отрицательном темпе цель не приближается. Даты приблизительные: прошлый результат не гарантирует будущий.</small></p></div>`;
 }
 function goal(g){
   const p=g.done/g.target*100,left=g.target-g.done;let note='';
   if(g.type==='capital')note=(left>0?`Осталось ${rub(left)}${till(g)}.`:'Цель достигнута.');
   else if(g.type==='recover')note=`Считаем с ${day(g.base_date)} от ${rub(g.base_value)}, пополнения не учитываются как прибыль. Осталось ${rub(left)}${till(g)}.`;
   else note=left>0?`Осталось ${g.type==='debt'?'вернуть':'накопить'} ${rub(left)}${till(g)}.`:g.type==='debt'?'Возвращено.':'Накоплено.';
-  if(g.plan&&g.plan.need)note+=` На ${monthOf(g.plan.month)}: ${rub(g.plan.need)}.`;
-  const main=g.id===S.month_goal,fit=g.type==='capital'||g.type==='recover';
-  return`<div class="card"><b>${esc(g.title)}</b><div class="bar" role="img" aria-label="${nf(p,1)}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="${g.done<0?'down':''}">${rub(g.done)}</span> <span class="muted">из ${rub(g.target)}, ${nf(p,1)}%</span><br><small>${note}</small>${canEdit()?`<div class="acts"><button data-edit="${esc(g.id)}">Изменить</button><button data-del="${esc(g.id)}">Удалить</button>${fit&&!main?`<button data-main="${esc(g.id)}">Считать от неё цель месяца</button>`:''}</div>`:''}</div>`;
+  if((g.type==='capital'||g.type==='recover')&&left>0){const e=eta(left,mainPace());note+=e.date||e.t.startsWith('больше')?` При текущем темпе: ${e.t.replace(/\.$/,'')}.`:e.bad?' <span class="down">При текущем темпе цель недостижима.</span>':''}
+  return`<div class="card"><b>${esc(g.title)}</b><div class="bar" role="img" aria-label="${nf(p,1)}%"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span class="${g.done<0?'down':''}">${rub(g.done)}</span> <span class="muted">из ${rub(g.target)}, ${nf(p,1)}%</span><br><small>${note}</small>${canEdit()?`<div class="acts"><button data-edit="${esc(g.id)}">Изменить</button><button data-del="${esc(g.id)}">Удалить</button></div>`:''}</div>`;
 }
 
 function ticks(lo,hi){const raw=(hi-lo)/4||1,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(x=>x*m>=raw)*m,o=[];for(let v=Math.floor(lo/st)*st;v<hi+st;v+=st)o.push(v);return o}
@@ -285,14 +307,14 @@ function render(){
   const line=(n,i)=>[n,money(col(A,i)),money(col('',i))];
   $('sums').innerHTML=table([['','l'],[`С ${day(A)}`],['Весь срок']],[['Бумаги: сделки и переоценка',money(rest(S.result,A)),money(rest(S.result_all,''))],line('Расчёты по фьючерсам',FUT),line('Комиссии',FEE),line('Плата за плечо',MARGIN),line('Налоги',TAX),line('Дивиденды и прочее',OTHER),
     ['<b>Итого результат</b>',money(S.result),money(S.result_all)],['Сделок',nf(col(A,TRADES)),nf(col('',TRADES))]],'');
-  $('goals').innerHTML=S.goals.map(goal).join('');$('month').innerHTML=$('month2').innerHTML=monthCard();journal();rights();
+  $('goals').innerHTML=S.goals.map(goal).join('');$('month').innerHTML=$('month2').innerHTML=monthCard();$('forecast').innerHTML=forecast();journal();rights();
   if(!$('fk').options.length)$('fk').innerHTML='<option value="">Все операции</option>'+Object.entries(KINDS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
   ops();
 }
 
 // ---------- правка целей ----------
 const HOW={debt:'Вернуть долг, отмечаю вручную',save:'Накопить, отмечаю вручную',capital:'Стоимость счёта, считается сама',recover:'Прибыль от торговли с сегодняшнего дня, считается сама'};
-const ACTS={add:'Добавлена',edit:'Изменена',delete:'Удалена',month:'Цель месяца считается от неё'};
+const ACTS={add:'Добавлена',edit:'Изменена',delete:'Удалена',month:'Цель месяца считалась от неё',plan:'Изменена'};
 const editKey=()=>LOCAL?'':location.hash.slice(1).split('.')[1]||'';
 const bytes=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 let editable=false,armed='';
@@ -321,7 +343,7 @@ function rights(){
 function journal(){
   const val=(f,v)=>v==null||v===''?'пусто':f==='Срок'?day(v):typeof v==='number'?rub(v):esc(v);
   $('journal').innerHTML=table([['Когда, МСК','l'],['Кто','l'],['Цель','l'],['Что сделано','l']],S.journal.map(j=>[stamp(j.time),esc(j.who),esc(j.title),
-    ACTS[j.action]+(j.action==='edit'?'. ':'')+(j.action==='month'?'':j.action==='edit'?j.changes.map(c=>`${esc(c[0])}: ${val(c[0],c[1])} → ${val(c[0],c[2])}`).join('; '):j.changes.filter(c=>c[0]!=='Название').map(c=>`, ${esc(c[0]).toLowerCase()} ${val(c[0],j.action==='add'?c[2]:c[1])}`).join(''))]),'Правок ещё не было.');
+    ACTS[j.action]+(j.action==='edit'?'. ':'')+(j.action==='month'?'':j.action==='plan'?`: ${j.changes.map(c=>`${c[1]==null?'по темпу':rub(c[1])} → ${c[2]==null?'по темпу':rub(c[2])}`).join('')}`:j.action==='edit'?j.changes.map(c=>`${esc(c[0])}: ${val(c[0],c[1])} → ${val(c[0],c[2])}`).join('; '):j.changes.filter(c=>c[0]!=='Название').map(c=>`, ${esc(c[0]).toLowerCase()} ${val(c[0],j.action==='add'?c[2]:c[1])}`).join(''))]),'Правок ещё не было.');
 }
 async function post(path,data){
   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(()=>{throw Error('Программа не отвечает. Проверьте, что её окно открыто.')});
@@ -359,11 +381,19 @@ function form(g){
   };
 }
 $('add').onclick=()=>form(null);
+$('month').onclick=$('month2').onclick=e=>{
+  if(!e.target.closest('[data-plan]'))return;
+  open('goals');
+  $('gform').innerHTML=`<div class="head"><h2>Цель на ${monthOf(S.today.slice(0,7))}</h2></div><div class="row c3"><label>Заработать за месяц, ₽<input name="target" type="number" min="0" step="any" value="${S.month.target}"></label></div>
+  <div class="controls"><button id="save">Сохранить</button><button type="button" id="auto">Вернуть по темпу</button><button type="button" id="cancel">Отмена</button><span id="gerr" role="alert"></span></div>`;
+  const go=async v=>{try{await submit({action:'plan',fields:{target:v}},'цель месяца');closeForm()}catch(x){$('gerr').textContent=x.message}};
+  $('gform').hidden=false;$('add').hidden=true;$('gform').querySelector('input').focus();
+  $('cancel').onclick=closeForm;$('auto').onclick=()=>go(null);$('gform').onsubmit=e=>{e.preventDefault();go($('gform').querySelector('input').value)};
+};
 $('goals').onclick=async e=>{
   const b=e.target.closest('button');if(!b)return;
-  const g=S.goals.find(x=>x.id===(b.dataset.edit||b.dataset.del||b.dataset.main));if(!g)return;
+  const g=S.goals.find(x=>x.id===(b.dataset.edit||b.dataset.del));if(!g)return;
   if(b.dataset.edit){form(g);return}
-  if(b.dataset.main){b.disabled=true;try{await submit({action:'month',goal:g.id},`считать цель месяца от «${g.title}»`)}catch(x){b.textContent=x.message}return}
   if(armed!==g.id){armed=g.id;b.textContent='Точно удалить?';setTimeout(()=>{armed='';if(b.isConnected)b.textContent='Удалить'},4000);return}
   armed='';b.disabled=true;
   try{await submit({action:'delete',goal:g.id},`удалить «${g.title}»`)}catch(x){b.disabled=false;b.textContent=x.message}
