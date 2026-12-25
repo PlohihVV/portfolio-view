@@ -94,6 +94,10 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:
 #cal{gap:3px}#cal button{min-height:52px;padding:4px;border-radius:8px}#cal button b{font-size:11px}.ring{width:76px;height:76px}.ring span{font-size:14px}.dbar{display:none}
 #daystats :is(th,td),#sums :is(th,td){white-space:normal;padding-left:6px;padding-right:0}#daystats td:first-child,#sums td:first-child{padding-left:0}#sums td+td{white-space:nowrap}
 #report{padding:18px 16px}#report .facts{grid-template-columns:minmax(0,1fr)}}
+@media screen{.tight :is(th,td):not(:first-child){padding-left:6px}.tight :is(th,td):not(:last-child){padding-right:6px}.tight th,.tight td.l{white-space:normal}.tight .dbar{display:none}
+.stack :is(table,tbody,tr){display:block}.stack thead{display:none}.stack tr{padding:10px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}
+.stack td{display:flex;justify-content:space-between;gap:16px;border:0!important;padding:3px 0!important;white-space:normal;text-align:right}.stack td::before{content:attr(data-h);color:var(--muted);font-size:13px;text-align:left}.stack td[data-e]{display:none}
+.stack td:first-child{font-weight:600;text-align:left}.stack td:first-child::before,.stack td[data-h=""]::before{content:none}.stack .tick{font-weight:400}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{:root:root:root{color-scheme:light;--page:#e9edf1;--surface:#fff;--raised:#f4f6f8;--ink:#13212c;--muted:#566572;--line:#dfe5ea;--accent:#e79a16;--accent2:#f6c453;--onaccent:#231703;--series:#b86e00;--up:#08713f;--down:#bb2f2c;--upfill:#1c9d62;--downfill:#d9524c;--glow:#f6c45330;--shadow:0 1px 2px #13212c0d,0 10px 28px -14px #13212c38;--track:#e3e8ed;--page:#fff;--shadow:none}
 @page{margin:0}body{font-size:12px}main{max-width:none;padding:0}
@@ -138,7 +142,7 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:
 <table class="sheet"><thead><tr><td></td></tr></thead><tbody><tr><td><div class="card" id="report"></div></td></tr></tbody><tfoot><tr><td></td></tr></tfoot></table></div>
 
 <div role="tabpanel" id="p-stats" aria-labelledby="t-stats"><div class="card row"><div class="head"><h2>Фьючерсы и акции</h2><div class="controls"><button data-p="since" aria-pressed="true"></button><button data-p="all" aria-pressed="false">Весь срок</button></div></div><div class="scroll" id="classes"></div><p style="margin:10px 0 0"><small id="cnote"></small></p></div><div class="row half">
-<div class="card"><div class="head"><h2>По инструментам</h2><small class="since"></small></div><div class="scroll" id="instr"></div></div>
+<div class="card"><div class="head"><h2>По инструментам</h2><small class="since"></small></div><div class="scroll" id="instr"></div><p style="margin:10px 0 0"><small id="inote"></small></p></div>
 <div class="card"><div class="head"><h2>Из чего складывается</h2></div><div class="scroll" id="sums"></div></div></div></div>
 
 <div role="tabpanel" id="p-goals" aria-labelledby="t-goals"><div class="head"><h2>Цели</h2><button id="add" hidden>Добавить цель</button></div>
@@ -155,9 +159,9 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:
 </main>
 <script>
 const $=id=>document.getElementById(id), LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
-const KINDS={deposit:'Пополнения',withdraw:'Выводы',trade:'Сделки',fee:'Комиссии',margin:'Плата за плечо',futures:'Расчёты по фьючерсам',tax:'Налоги',other:'Прочее'};
+const KINDS={deposit:'Пополнения',withdraw:'Выводы',trade:'Сделки',fee:'Комиссии',margin:'Плата за плечо',futures:'Расчёты по фьючерсам',funding:'Перенос позиции (фандинг)',tax:'Налоги',other:'Прочее'};
 const TABS={overview:'Обзор',results:'Результаты',positions:'Позиции',ops:'Операции',stats:'Статистика',goals:'Цели',report:'Отчёт'};
-const [D,PNL,TRADES,DEP,OUT,FEE,MARGIN,FUT,TAX,OTHER]=[0,1,2,3,4,5,6,7,8,9]; // столбцы S.days
+const [D,PNL,TRADES,DEP,OUT,FEE,MARGIN,FUT,TAX,OTHER,FUND]=[0,1,2,3,4,5,6,7,8,9,10]; // столбцы S.days
 const nf=(v,d=0)=>{const t=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d}).format(v||0).replace('-','−');return/^−[0,]+$/.test(t)?t.slice(1):t};
 const rub=v=>nf(v)+'\u00a0₽', plus=(v,d)=>{const t=nf(v,d);return(v>0&&/[1-9]/.test(t)?'+':'')+t}, sign=v=>plus(v)+'\u00a0₽', cls=v=>v>0?'up':v<0?'down':'';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -193,8 +197,12 @@ async function load(){
 
 function table(cols,rows,empty){
   if(!rows.length)return`<span class="muted">${empty}</span>`;
-  return`<table><thead><tr>${cols.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map((c,i)=>Array.isArray(c)?`<td class="${cols[i][1]||''} ${c[1]}">${c[0]}</td>`:`<td class="${cols[i][1]||''}">${c}</td>`).join('')+'</tr>').join('')}</tbody></table>`;
+  return`<table><thead><tr>${cols.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map((c,i)=>{const[v,k]=Array.isArray(c)?c:[c,''];return`<td class="${cols[i][1]||''} ${k}" data-h="${cols[i][0]}"${v===''?' data-e':''}><div>${v}</div></td>`}).join('')+'</tr>').join('')}</tbody></table>`;
 }
+// Таблица, которой не хватает ширины, сначала сжимается, потом раскладывается в карточки.
+function fit(){for(const b of document.querySelectorAll('.scroll')){if(!b.clientWidth)continue;b.classList.remove('tight','stack');for(const c of['tight','stack']){if(b.scrollWidth<=b.clientWidth)break;b.classList.add(c)}}}
+let fitting=0;const refit=()=>{cancelAnimationFrame(fitting);fitting=requestAnimationFrame(fit)};
+new ResizeObserver(refit).observe($('app'));new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1)))refit()}).observe($('app'),{childList:true,subtree:true});document.fonts?.ready.then(refit);
 const money=v=>v==null?'нет данных':[plus(v),Math.abs(v)<.5?'':cls(v)];
 const card=(name,v,note,c='',box='card ')=>`<div class="${box}num"><span class="muted">${name}</span><b class="${c}">${v}</b><small>${note}</small></div>`;
 const PATHS={overview:'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M12 12l4-4',results:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',positions:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',ops:'M4 8h14l-4-4M20 16H6l4 4',stats:'M5 20v-8M12 20V4M19 20v-5',goals:'M5 21V4h13l-3 4 3 4H5',report:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',sun:'M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19',moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5',print:'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z'};
@@ -323,14 +331,14 @@ function calendar(){
 
 function results(){
   const key={d:r=>r[D],w:r=>monday(r[D]),m:r=>r[D].slice(0,7)}[group],g=new Map();
-  for(const r of S.days){const k=key(r);if(!g.has(k))g.set(k,[k,0,0,0,0,0,0,0,0,0]);const t=g.get(k);
-    t[PNL]=t[PNL]==null||r[PNL]==null?null:t[PNL]+r[PNL];for(let i=TRADES;i<=OTHER;i++)t[i]+=r[i]}
+  for(const r of S.days){const k=key(r);if(!g.has(k))g.set(k,[k,0,0,0,0,0,0,0,0,0,0]);const t=g.get(k);
+    t[PNL]=t[PNL]==null||r[PNL]==null?null:t[PNL]+r[PNL];for(let i=TRADES;i<=FUND;i++)t[i]+=r[i]}
   let rows=[...g.values()].reverse();
   if(group==='d')rows=rows.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5||r[DEP]||r[OUT]);
   const name=k=>group==='m'?monthName(k):group==='w'?`${brief(k).split(', ').pop()} – ${day(shift(k,6))}`:day(k);
   const page=rows.slice(0,rshown),top=Math.max(...page.map(r=>Math.abs(r[PNL]||0)));
-  $('results').innerHTML=table([['Период','l'],['Результат, ₽'],['Сделок'],['Комиссии'],['Плечо'],['Налоги'],['Пополнения'],['Выводы']],
-    page.map(r=>[name(r[D]),r[PNL]==null?'нет данных':[plus(r[PNL])+dbar(r[PNL],top),cls(r[PNL])],nf(r[TRADES]),nf(r[FEE]),nf(r[MARGIN]),nf(r[TAX]),nf(r[DEP]),nf(r[OUT])]),'Пока нет данных.');
+  $('results').innerHTML=table([['Период','l'],['Результат, ₽'],['Сделок'],['Комиссии'],['Плечо'],['Фандинг'],['Налоги'],['Пополнения'],['Выводы']],
+    page.map(r=>[name(r[D]),r[PNL]==null?'нет данных':[plus(r[PNL])+dbar(r[PNL],top),cls(r[PNL])],nf(r[TRADES]),nf(r[FEE]),nf(r[MARGIN]),nf(r[FUND]),nf(r[TAX]),nf(r[DEP]),nf(r[OUT])]),'Пока нет данных.');
   $('rmore').hidden=rows.length<=rshown;
 }
 
@@ -346,12 +354,12 @@ function dayStats(){
 // Фьючерсы и бумаги. Остаток до общего результата: плата за плечо, налоги и всё, что брокер не привязал к инструменту.
 function classes(){
   const c=S.classes[span2],from=span2==='since'?S.stats_from:'',whole=span2==='since'?S.result:S.result_all,f=c.futures,s=c.securities;
-  const col=i=>S.days.reduce((a,r)=>a+(r[D]>=from?r[i]:0),0),margin=col(MARGIN),turn=f.turnover+s.turnover,share=(v,t)=>t?nf(Math.abs(v)/t*100,3)+'%':'нет оборота';
+  const col=i=>S.days.reduce((a,r)=>a+(r[D]>=from?r[i]:0),0),margin=col(MARGIN),fund=col(FUND),costs=f.fee+s.fee+margin+fund,turn=f.turnover+s.turnover,share=(v,t)=>t?nf(Math.abs(v)/t*100,3)+'%':'нет оборота';
   const row=(n,x)=>[n,nf(x.trades),nf(x.turnover),nf(x.fee),share(x.fee,x.turnover),money(x.pnl)];
-  $('classes').innerHTML=table([['','l'],['Сделок'],['Оборот, ₽'],['Комиссии, ₽'],['Комиссии от оборота'],['Результат, ₽']],[row('Фьючерсы',f),row('Акции и другие бумаги',s),
-    ['Плата за плечо','','',nf(margin),share(margin,turn),money(margin)],['Налоги и прочее без привязки','','','','',money(whole-f.pnl-s.pnl-margin)],
-    ['<b>Итого</b>',nf(f.trades+s.trades),nf(turn),nf(f.fee+s.fee+margin),share(f.fee+s.fee+margin,turn),money(whole)]],'');
-  $('cnote').textContent='Результат фьючерсов и акций указан после комиссий за сделки. Оборот считается по суммам сделок, в том числе по номиналу фьючерсов. В итоговой строке комиссии и плечо вместе.';
+  $('classes').innerHTML=table([['','l'],['Сделок'],['Оборот, ₽'],['Расходы, ₽'],['Расходы от оборота'],['Результат, ₽']],[row('Фьючерсы',f),row('Акции и другие бумаги',s),
+    ['Плата за плечо','','',nf(margin),share(margin,turn),money(margin)],['Перенос позиции (фандинг)','','',nf(fund),share(fund,f.turnover),money(fund)],['Налоги и прочее без привязки','','','','',money(whole-f.pnl-s.pnl-margin-fund)],
+    ['<b>Итого</b>',nf(f.trades+s.trades),nf(turn),nf(costs),share(costs,turn),money(whole)]],'');
+  $('cnote').textContent='Результат фьючерсов и акций указан после комиссий за сделки. Оборот считается по суммам сделок, в том числе по номиналу фьючерсов. Фандинг: ночные списания и начисления по вечным фьючерсам, его доля считается от оборота фьючерсов. В итоговой строке комиссии, плечо и фандинг вместе.';
 }
 
 // Недельный отчёт для печати.
@@ -363,13 +371,13 @@ function report(){
   let peak=-Infinity,fall=0,full=true;for(let d=shift(week,-1);d<=to;d=shift(d,1)){const p=at0.get(d);if(!p){if(d>=S.first_day)full=false;continue}peak=Math.max(peak,p[2]);fall=Math.min(fall,p[2]-peak)}
   const v=(x,s)=>x==null?'нет данных':s?`<span class="${cls(x)}">${sign(x)}</span>`:rub(x),fact=(n,x)=>`<div><span>${n}</span><b>${x}</b></div>`;
   const trades=S.ops.filter(o=>o[1]==='trade'&&mskDay(o[0])>=week&&mskDay(o[0])<=to).reverse(),offset=S.result_all-S.result;
-  $('report').innerHTML=`<h1>${esc(S.title)}: отчёт за неделю</h1><span class="muted">${name.replace(/\.$/,'')}${open&&to<shift(week,6)?', неделя ещё не закончилась':''}. Данные на ${stamp(S.time)} МСК.</span>
+  $('report').innerHTML=`<h1>${esc(S.title)}: отчёт за неделю</h1><span class="muted">${open&&to<shift(week,6)?name+', неделя ещё не закончилась':name.replace(/\.$/,'')}. Данные на ${stamp(S.time)} МСК.</span>
   <h2>Итоги недели</h2><div class="facts">${fact('Результат торговли',v(res,1)+(res!=null&&a&&a[1]>0?` (${plus(res/a[1]*100,2)}%)`:''))}${fact('Наибольшая просадка, по дням',full?v(fall,1):'нет данных')}
   ${fact('Счёт на начало недели',v(a?a[1]:week<=S.first_day?0:null))}${fact(open?'Счёт сейчас':'Счёт на конец недели',v(b?b[1]:null))}
-  ${fact('Пополнения',rub(sum(DEP)))}${fact('Выводы',rub(Math.abs(sum(OUT))))}${fact('Комиссии и плата за плечо',rub(sum(FEE)+sum(MARGIN)))}${fact('Сделок',nf(sum(TRADES)))}</div>
+  ${fact('Пополнения',rub(sum(DEP)))}${fact('Выводы',rub(Math.abs(sum(OUT))))}${fact('Комиссии, плечо и фандинг',rub(sum(FEE)+sum(MARGIN)+sum(FUND)))}${fact('Сделок',nf(sum(TRADES)))}</div>
   <h2>Итог с начала</h2><div class="facts">${to>=S.stats_from?fact('С '+day(S.stats_from),v(b?b[2]-offset:null,1)):''}${fact('За весь срок, с '+day(S.first_day),v(b?b[2]:null,1))}</div><p style="margin:6px 0 0"><small>Результат везде без пополнений и выводов.</small></p>
   <h2>Цели и долги${open?'':', на сегодня'}</h2><div class="scroll">${table([['Цель','l'],['Сделано, ₽'],['Из, ₽'],['Прогресс'],['Осталось, ₽'],['Срок']],S.goals.map(g=>[esc(g.title),nf(g.done),nf(g.target),nf(g.done/g.target*100,1)+'%',nf(Math.max(0,g.target-g.done)),g.due?day(g.due):'не указан']),'Целей нет.')}</div>
-  <h2>По дням</h2><div class="scroll">${table([['День','l'],['Результат, ₽'],['Сделок'],['Комиссии, ₽'],['Плечо, ₽']],rows.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5).map(r=>[brief(r[D]),money(r[PNL]),nf(r[TRADES]),nf(r[FEE]),nf(r[MARGIN])]),'Торговли не было.')}</div>
+  <h2>По дням</h2><div class="scroll">${table([['День','l'],['Результат, ₽'],['Сделок'],['Комиссии, ₽'],['Плечо, ₽'],['Фандинг, ₽']],rows.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5).map(r=>[brief(r[D]),money(r[PNL]),nf(r[TRADES]),nf(r[FEE]),nf(r[MARGIN]),nf(r[FUND])]),'Торговли не было.')}</div>
   <h2>Сделки недели</h2><div class="scroll">${table([['Дата, МСК','l'],['Операция','l'],['Тикер','l'],['Кол-во'],['Цена'],['Сумма, ₽']],trades.map(o=>[stamp(o[0]),esc(o[2]),esc(o[3]),nf(o[4]),exact(o[5]),plus(o[6],2)]),shift(week,6)<S.stats_from?`Список сделок хранится с ${day(S.stats_from)}.`:'Сделок не было.')}</div>
   <p><small>Подготовлено программой владельца счёта по данным API Т-Инвестиций. Это не документ брокера, сверить можно по брокерскому отчёту за тот же период.</small></p>`;
 }
@@ -409,10 +417,11 @@ function render(){
   $('posstats').innerHTML=card('Лонг',vol(long),`позиций: ${long.length}`)+card('Шорт',vol(short),`позиций: ${short.length}`)+card('Фьючерсы',vol(fut),`позиций: ${fut.length}`)+card('Прибыль по позициям',sign(pnl),'без учёта комиссий',cls(pnl));
   $('pos').innerHTML=table(POS,S.positions.map(posRow),'Открытых позиций нет.');
   document.querySelectorAll('.since').forEach(e=>e.textContent='с '+day(S.stats_from));
-  $('instr').innerHTML=table([['Инструмент','l'],['Сделок'],['Комиссии'],['Результат, ₽']],S.instruments.map(i=>[esc(i.t),nf(i.trades),nf(i.cost),money(i.pnl)]),'Сделок нет.');
-  const col=(from,i)=>S.days.reduce((s,r)=>s+(r[D]>=from?r[i]:0),0),A=S.stats_from,rest=(R,f)=>R-[FEE,MARGIN,FUT,TAX,OTHER].reduce((s,i)=>s+col(f,i),0);
+  $('instr').innerHTML=table([['Инструмент','l'],['Сделок'],['Расходы'],['Результат, ₽']],S.instruments.map(i=>[esc(i.t),nf(i.trades),nf(i.cost),i.pnl==null?'<span class="muted">только комиссии</span>':money(i.pnl)]),'Сделок нет.');
+  $('inote').textContent=(S.instruments.some(i=>i.pnl==null)?'«Только комиссии»: брокер прислал расчёты по этому фьючерсу общей суммой, без указания инструмента. Они в строке «Расчёты без указания фьючерса». ':'')+'Расходы: комиссии за сделки и фандинг, они уже вычтены из результата.';
+  const col=(from,i)=>S.days.reduce((s,r)=>s+(r[D]>=from?r[i]:0),0),A=S.stats_from,rest=(R,f)=>R-[FEE,MARGIN,FUT,TAX,OTHER,FUND].reduce((s,i)=>s+col(f,i),0);
   const line=(n,i)=>[n,money(col(A,i)),money(col('',i))];
-  $('sums').innerHTML=table([['','l'],[`С ${day(A)}`],['Весь срок']],[['Бумаги: сделки и переоценка',money(rest(S.result,A)),money(rest(S.result_all,''))],line('Расчёты по фьючерсам',FUT),line('Комиссии',FEE),line('Плата за плечо',MARGIN),line('Налоги',TAX),line('Дивиденды и прочее',OTHER),
+  $('sums').innerHTML=table([['','l'],[`С ${day(A)}`],['Весь срок']],[['Бумаги: сделки и переоценка',money(rest(S.result,A)),money(rest(S.result_all,''))],line('Расчёты по фьючерсам',FUT),line('Комиссии',FEE),line('Плата за плечо',MARGIN),line('Перенос позиции (фандинг)',FUND),line('Налоги',TAX),line('Дивиденды и прочее',OTHER),
     ['<b>Итого результат</b>',money(S.result),money(S.result_all)],['Сделок',nf(col(A,TRADES)),nf(col('',TRADES))]],'');
   document.querySelector('[data-p=since]').textContent='С '+day(S.stats_from);classes();report();
   $('goals').innerHTML=S.goals.map(goal).join('');$('month').innerHTML=$('month2').innerHTML=monthCard();$('forecast').innerHTML=forecast();journal();rights();
