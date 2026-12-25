@@ -68,7 +68,7 @@ td:not(.l) small{margin-left:auto}td small{display:block;max-width:220px;overflo
 .tick{display:inline-flex;gap:12px;align-items:center}.tick>i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;font-style:normal;font-weight:650;font-size:12px;background:var(--raised);color:var(--muted)}
 button,select,input{font:inherit;font-size:14px;color:var(--ink);background:var(--raised);border:1px solid transparent;border-radius:10px;padding:7px 13px}
 input,select{border-color:var(--line)}button{cursor:pointer;transition:background .15s,color .15s}button:hover:not(:disabled){background:var(--track)}
-button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--surface)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #save,#print,#on,a.btn{background:linear-gradient(120deg,var(--accent2),var(--accent));color:var(--onaccent);font-weight:600}#print{display:inline-flex;gap:8px;align-items:center}
@@ -134,9 +134,9 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:
 
 <div role="tabpanel" id="p-positions" aria-labelledby="t-positions"><div class="row c4" id="posstats"></div><div class="card"><div class="scroll" id="pos"></div></div></div>
 
-<div role="tabpanel" id="p-ops" aria-labelledby="t-ops"><div class="card"><div class="head"><h2 id="otitle"></h2><div class="controls">
+<div role="tabpanel" id="p-ops" aria-labelledby="t-ops"><div class="card"><div class="head"><h2 id="otitle"></h2><div class="controls"><button data-o="ops" aria-pressed="true">Операции</button><button data-o="trips" aria-pressed="false">Закрытые позиции</button>
 <select id="fk" aria-label="Тип операции"></select><input id="ft" placeholder="Тикер" aria-label="Тикер" size="8"><input id="fd" type="date" aria-label="День"><button id="freset">Сбросить</button></div></div>
-<div class="scroll" id="ops"></div><button id="more">Показать ещё</button></div></div>
+<p id="osum" style="margin:0 0 10px"></p><div class="scroll" id="ops"></div><button id="more">Показать ещё</button><p style="margin:12px 0 0"><small>Результат считается по средней цене позиции, без комиссий: они идут отдельными строками. У сделки, которая только открывает или увеличивает позицию, результата ещё нет. По долларовым фьючерсам рубли взяты по курсу закрывающей сделки, поэтому сумма может немного отличаться от вариационной маржи брокера.</small></p></div></div>
 
 <div role="tabpanel" id="p-report" aria-labelledby="t-report"><div class="head noprint"><div class="controls"><button id="wprev" aria-label="Предыдущая неделя">←</button><span id="wname"></span><button id="wnext" aria-label="Следующая неделя">→</button></div><button id="print"></button></div>
 <table class="sheet"><thead><tr><td></td></tr></thead><tbody><tr><td><div class="card" id="report"></div></td></tr></tbody><tfoot><tr><td></td></tr></tfoot></table></div>
@@ -174,7 +174,7 @@ const stamp=s=>new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit'
 const mskDay=s=>new Date(+new Date(s)+108e5).toISOString().slice(0,10);
 const price=v=>nf(v,Math.abs(v)<100?2:Math.abs(v)<10000?1:0);
 const exact=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:9}).format(v||0).replace('-','−');
-let S=null,series=2,span=90,shown=50,rshown=30,group='m',span2='since',week='',month='',tab='overview';
+let S=null,view='ops',series=2,span=90,shown=50,rshown=30,group='m',span2='since',week='',month='',tab='overview';
 
 async function load(){
   if(window.__SNAPSHOT__)return window.__SNAPSHOT__;
@@ -378,22 +378,37 @@ function report(){
   <h2>Итог с начала</h2><div class="facts">${to>=S.stats_from?fact('С '+day(S.stats_from),v(b?b[2]-offset:null,1)):''}${fact('За весь срок, с '+day(S.first_day),v(b?b[2]:null,1))}</div><p style="margin:6px 0 0"><small>Результат везде без пополнений и выводов.</small></p>
   <h2>Цели и долги${open?'':', на сегодня'}</h2><div class="scroll">${table([['Цель','l'],['Сделано, ₽'],['Из, ₽'],['Прогресс'],['Осталось, ₽'],['Срок']],S.goals.map(g=>[esc(g.title),nf(g.done),nf(g.target),nf(g.done/g.target*100,1)+'%',nf(Math.max(0,g.target-g.done)),g.due?day(g.due):'не указан']),'Целей нет.')}</div>
   <h2>По дням</h2><div class="scroll">${table([['День','l'],['Результат, ₽'],['Сделок'],['Комиссии, ₽'],['Плечо, ₽'],['Фандинг, ₽']],rows.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5).map(r=>[brief(r[D]),money(r[PNL]),nf(r[TRADES]),nf(r[FEE]),nf(r[MARGIN]),nf(r[FUND])]),'Торговли не было.')}</div>
-  <h2>Сделки недели</h2><div class="scroll">${table([['Дата, МСК','l'],['Операция','l'],['Тикер','l'],['Кол-во'],['Цена'],['Сумма, ₽']],trades.map(o=>[stamp(o[0]),esc(o[2]),esc(o[3]),nf(o[4]),exact(o[5]),plus(o[6],2)]),shift(week,6)<S.stats_from?`Список сделок хранится с ${day(S.stats_from)}.`:'Сделок не было.')}</div>
+  <h2>Сделки недели</h2><div class="scroll">${table(OPS,trades.map(opRow),shift(week,6)<S.stats_from?`Список сделок хранится с ${day(S.stats_from)}.`:'Сделок не было.')}</div>
   <p><small>Подготовлено программой владельца счёта по данным API Т-Инвестиций. Это не документ брокера, сверить можно по брокерскому отчёту за тот же период.</small></p>`;
 }
 
-const POS=[['Инструмент','l'],['Сторона','l'],['Кол-во'],['Средняя'],['Сейчас'],['От средней'],['Прибыль, ₽'],['Объём, ₽']];
+// Цена в валюте инструмента, под ней в рублях за штуку или контракт.
+const pair=(a,b)=>a+(b?`<small>${b}</small>`:''),dollars=(v,s='')=>`${s}${nf(Math.abs(v),2)}\u00a0$`;
+const both=(p,unit,r)=>pair(`${exact(p)}\u00a0${unit}`,r==null||(unit==='₽'&&Math.abs(r/p-1)<.005)?'':`${nf(r,Math.abs(r)<1000?2:0)}\u00a0₽`);
+const ONE={deposit:'Пополнение',withdraw:'Вывод',fee:'Комиссия',margin:'Плата за плечо',futures:'Вариационная маржа',funding:'Фандинг',tax:'Налог',other:'Прочее'};
+const gain=(v,p)=>v==null?'нет данных':[pair(sign(v),p==null?'':plus(p,2)+'%'),Math.abs(v)<.005?'':cls(v)];
+const OPS=[['Дата, МСК','l'],['Операция','l'],['Тикер','l'],['Кол-во'],['Цена'],['Сумма'],['Результат']];
+const opRow=o=>{
+  if(o[1]!=='trade')return[stamp(o[0]),pair(ONE[o[1]]||'Прочее',o[2]&&o[2]!==ONE[o[1]]?esc(o[2]):''),esc(o[3]),'','',[plus(o[6],2)+'\u00a0₽',cls(o[6])],'—'];
+  const[d,,name,t,q,p,s,unit,r,cur,side,act,res,per]=o,closing=/закр|разв/.test(act);
+  return[stamp(d),pair((side>0?'Покупка':side<0?'Продажа':'Экспирация')+(act?', '+act:''),/^(Покупка|Продажа)$/.test(name)?'':esc(name)),esc(t),nf(q),both(p,unit,r),pair(plus(s,2)+'\u00a0₽',cur==null?'':dollars(cur,s<0?'−':'+')),closing?gain(res,per):act?'<span class="muted">открыта</span>':'нет данных']};
+const TRIPS=[['Инструмент','l'],['Открыта','l'],['Закрыта','l'],['Кол-во'],['Средняя входа'],['Средняя выхода'],['Результат'],['Расходы, ₽'],['Итог, ₽']];
+const tripRow=c=>[pair(esc(c[0]),c[1]>0?'Лонг':'Шорт'),stamp(c[2]),stamp(c[3]),nf(c[4]),`${exact(+c[5].toPrecision(6))}\u00a0${c[7]}`,`${exact(+c[6].toPrecision(6))}\u00a0${c[7]}`,gain(c[8],c[9]),nf(c[10]),money(c[8]+c[10])];
+
+const POS=[['Инструмент','l'],['Сторона','l'],['Кол-во'],['Средняя'],['Сейчас'],['От средней'],['Прибыль, ₽'],['Объём']];
 // Для шорта рост цены даёт минус: знак совпадает с прибылью.
 const change=p=>p.avg>0?(p.price/p.avg-1)*100*(p.qty<0?-1:1):null;
 const pct=p=>{const c=change(p);return c==null?'нет данных':[plus(c,2)+'%',cls(c)]};
-const posRow=p=>[badge(p,esc(p.name)),p.qty<0?'Шорт':'Лонг',nf(Math.abs(p.qty)),`${exact(p.avg)} ${p.unit}`,`${exact(p.price)} ${p.unit}`,pct(p),money(p.pnl),nf(Math.abs(p.value))];
+const posRow=p=>[badge(p,esc(p.name)),p.qty<0?'Шорт':'Лонг',nf(Math.abs(p.qty)),both(p.avg,p.unit,p.avg*p.rate),both(p.price,p.unit,p.price*p.rate),pct(p),money(p.pnl),pair(rub(Math.abs(p.value)),p.size?dollars(Math.abs(p.qty)*p.price*p.size):'')];
 
 function ops(){
   const k=$('fk').value,t=$('ft').value.trim().toUpperCase(),d=$('fd').value;
-  const rows=S.ops.filter(o=>(!k||o[1]===k)&&(!t||o[3].toUpperCase().includes(t))&&(!d||mskDay(o[0])===d));
-  $('otitle').textContent=d?`Операции за ${day(d)}`:`Операции с ${day(S.stats_from)}`;$('freset').hidden=!k&&!t&&!d;
-  $('ops').innerHTML=table([['Дата, МСК','l'],['Операция','l'],['Тикер','l'],['Кол-во'],['Цена'],['Сумма, ₽']],
-    rows.slice(0,shown).map(o=>[stamp(o[0]),esc(o[2]),esc(o[3]),o[1]==='trade'?nf(o[4]):'',o[1]==='trade'?price(o[5]):'',[plus(o[6],2),o[1]==='trade'?'':cls(o[6])]]),d&&d<S.stats_from?`Список операций начинается с ${day(S.stats_from)}.`:'Таких операций нет.');
+  const trips=view==='trips',hit=(x,at)=>(!t||x.toUpperCase().includes(t))&&(!d||mskDay(at)===d);
+  const rows=trips?S.closed.filter(c=>hit(c[0],c[3])):S.ops.filter(o=>(!k||o[1]===k)&&hit(o[3],o[0]));
+  $('fk').hidden=trips;$('otitle').textContent=(trips?'Закрытые позиции':'Операции')+(d?` за ${day(d)}`:` с ${day(S.stats_from)}`);$('freset').hidden=!k&&!t&&!d;
+  const res=trips?rows.map(c=>c[8]+c[10]):rows.filter(o=>o[12]!=null).map(o=>o[12]),all=res.reduce((a,b)=>a+b,0),win=res.filter(v=>v>0).length;
+  $('osum').innerHTML=res.length?`${trips?'Итог по закрытым позициям после комиссий и фандинга':'Результат закрывающих сделок до комиссий'}: <b class="${cls(all)}">${sign(all)}</b>, в плюсе ${nf(win)} из ${nf(res.length)}`:'';
+  $('ops').innerHTML=table(trips?TRIPS:OPS,rows.slice(0,shown).map(trips?tripRow:opRow),d&&d<S.stats_from?`Список начинается с ${day(S.stats_from)}.`:trips?'Закрытых позиций нет.':'Таких операций нет.');
   $('more').hidden=rows.length<=shown;$('more').textContent=`Показать ещё (осталось ${nf(rows.length-shown)})`;
 }
 
@@ -545,6 +560,7 @@ async function tick(){
 }
 const press=(sel,b)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{series=+b.dataset.c;press('[data-c]',b);chart()});
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{view=b.dataset.o;shown=50;press('[data-o]',b);ops()});
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;rshown=30;press('[data-g]',b);results()});
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{span2=b.dataset.p;press('[data-p]',b);classes()});
 $('wprev').onclick=()=>{week=shift(week,-7);report()};$('wnext').onclick=()=>{week=shift(week,7);report()};
@@ -559,7 +575,7 @@ $('theme').onclick=()=>{const t=dark()?'light':'dark';document.documentElement.d
 $('span').value=span;$('span').onchange=()=>{span=+$('span').value;chart()};
 const flip=n=>{const d=at(month+'-15');d.setUTCMonth(d.getUTCMonth()+n);month=iso(d).slice(0,7);calendar()};
 $('prev').onclick=()=>flip(-1);$('next').onclick=()=>flip(1);$('rmore').onclick=()=>{rshown+=60;results()};
-$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){$('fk').value='';$('ft').value='';$('fd').value=b.dataset.d;shown=50;ops();open('ops')}};
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){$('fk').value='';$('ft').value='';$('fd').value=b.dataset.d;view='ops';press('[data-o]',document.querySelector('[data-o=ops]'));shown=50;ops();open('ops')}};
 $('fk').onchange=$('ft').oninput=$('fd').onchange=()=>{shown=50;ops()};$('more').onclick=()=>{shown+=100;ops()};
 $('freset').onclick=()=>{$('fk').value=$('ft').value=$('fd').value='';shown=50;ops()};
 addEventListener('resize',()=>{if(S){chart();calendar()}});addEventListener('hashchange',()=>{S=null;tick()});
