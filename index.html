@@ -80,7 +80,8 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria
 #cal button{min-height:66px;padding:7px 9px;text-align:left;border-color:transparent;background:var(--raised);display:flex;flex-direction:column;justify-content:space-between;font-size:13px;min-width:0;color:var(--ink);border-radius:11px}
 #cal button.up{background:color-mix(in srgb,var(--upfill) var(--k),var(--surface))}#cal button.down{background:color-mix(in srgb,var(--downfill) var(--k),var(--surface))}#cal button b{font-size:14px;font-weight:650;white-space:nowrap}
 #cal button i{font-style:normal;opacity:.8}#cal button.now{box-shadow:0 0 0 2px var(--accent)}
-#more{margin-top:14px}#msg{padding:90px 0;text-align:center}#demo{padding:12px 18px;background:var(--glow);box-shadow:none}
+#more{margin-top:14px}#msg{padding:90px 0;text-align:center}#demo{padding:12px 18px;background:var(--glow);box-shadow:none}#off-note{padding:14px 18px;box-shadow:inset 4px 0 var(--downfill);background:color-mix(in srgb,var(--downfill) 12%,var(--surface))}
+.phone{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.phone>div{flex:1 1 260px}.phone svg{width:190px;height:190px;background:#fff;border-radius:12px;flex:none}
 #gform .row{margin:0}#gform label{display:block;font-size:13px;color:var(--muted);margin-bottom:12px}#gform :is(input,select){display:block;width:100%;margin-top:4px}#gform button{width:auto}
 #share p{margin:0 0 10px}#share input,#send textarea{width:100%;margin:4px 0 10px}#send textarea{font:13px/1.4 ui-monospace,Consolas,monospace;height:84px;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px}
 .acts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}a.btn{display:inline-block;text-decoration:none;font-size:14px;border-radius:10px;padding:7px 14px}
@@ -114,6 +115,7 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria
 <div id="app" hidden>
 <div id="bar"><header><h1 id="title"></h1><span id="fresh" class="muted" role="status"></span><button id="theme" aria-label="Сменить тему"></button></header>
 <div role="tablist" aria-label="Разделы" id="tabs"></div></div>
+<div id="off-note" class="card notice" role="status" hidden></div>
 <div id="demo" class="card notice" hidden><b>Демо.</b> Все суммы, сделки и инструменты на этой странице выдуманы.</div>
 
 <div role="tabpanel" id="p-overview" aria-labelledby="t-overview">
@@ -170,6 +172,7 @@ const day=s=>at(s).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:
 const brief=s=>at(s).toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const monthName=s=>at(s+'-15').toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'}).replace(/^./,c=>c.toUpperCase());
 const monday=s=>shift(s,-((at(s).getUTCDay()+6)%7));
+const asOf=s=>stamp(s).replace(/\.\d\d,/,'');
 const stamp=s=>new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
 const mskDay=s=>new Date(+new Date(s)+108e5).toISOString().slice(0,10);
 const price=v=>nf(v,Math.abs(v)<100?2:Math.abs(v)<10000?1:0);
@@ -233,9 +236,12 @@ function total(from,to=S.today){
 
 function fresh(){
   if(!S)return;
-  const min=Math.floor((Date.now()-new Date(S.time))/6e4),old=min>10&&!S.demo;
-  $('fresh').className=old?'stale':'muted';
-  $('fresh').textContent=(old?'Данные устарели, программа владельца не запущена. Последние: ':'Обновлено ')+stamp(S.time)+' МСК';
+  const old=Date.now()-new Date(S.time)>9e5&&!S.demo;
+  $('fresh').className=old?'stale':'muted';$('fresh').textContent=`Данные на ${asOf(S.time)} МСК`;
+  $('off-note').hidden=!old;
+  $('off-note').innerHTML=LOCAL?`<b>Данные не обновляются, показаны последние на ${asOf(S.time)} МСК.</b> Проверьте чёрное окно программы: оно должно быть открыто, а интернет включён.`
+    :`<b>Ноутбук выключен, показаны последние данные на ${asOf(S.time)} МСК.</b> Все разделы работают, цифры обновятся, когда ноутбук и программа снова заработают.`;
+  const now=S.today===mskDay(new Date())||S.demo;document.querySelectorAll('.today').forEach(e=>e.textContent=now?'Сегодня':'За '+day(S.today).replace(/\u00a0\d{4}.*/,''));
 }
 
 const till=g=>g.due?' до '+day(g.due).replace(/\.$/,''):'';
@@ -419,7 +425,7 @@ function render(){
   $('periods').innerHTML=per('w','Неделя',total(w),'с понедельника')+per('m','Месяц',total(m),`с ${day(m)}`)
     +per('y',`С ${day(S.stats_from)}`,S.result,`внесено минус выведено: ${rub(S.net)}`)+per('a','Весь срок',S.result_all,`с ${day(S.first_day)}, внесено минус выведено: ${rub(S.net_all)}`);
   const pnl=S.positions.reduce((s,p)=>s+p.pnl,0);
-  $('account').innerHTML=`<div class="big"><span class="muted">Стоимость счёта</span><b>${live('v',S.value,'rub')}</b><span class="chip ${cls(S.day)}">Сегодня ${live('d',S.day,'sign')} (${plus(S.day_pct,2)}%)</span></div>
+  $('account').innerHTML=`<div class="big"><span class="muted">Стоимость счёта</span><b>${live('v',S.value,'rub')}</b><span class="chip ${cls(S.day)}"><span class="today">Сегодня</span> ${live('d',S.day,'sign')} (${plus(S.day_pct,2)}%)</span></div>
   <dl><dt>Плечо, позиции к счёту</dt><dd>${S.leverage==null?'нет данных':live('l',S.leverage,'x')}</dd><dt>Объём позиций</dt><dd>${live('e',S.exposure,'rub')}</dd><dt>По открытым позициям</dt><dd class="${cls(pnl)}">${live('p',pnl,'sign')}</dd></dl>`;
   if(!$('chart').matches(':hover'))chart();
   $('pos-top').innerHTML=table([['Инструмент','l'],['Объём, ₽'],['От средней'],['Прибыль, ₽']],S.positions.slice(0,6).map(p=>[badge(p,`${p.qty<0?'Шорт':'Лонг'}, ${nf(Math.abs(p.qty))} шт.`),nf(Math.abs(p.value)),pct(p),money(p.pnl)]),'Открытых позиций нет.');
@@ -441,7 +447,7 @@ function render(){
   document.querySelector('[data-p=since]').textContent='С '+day(S.stats_from);classes();report();
   $('goals').innerHTML=S.goals.map(goal).join('');$('month').innerHTML=$('month2').innerHTML=monthCard();$('forecast').innerHTML=forecast();journal();rights();
   if(!$('fk').options.length)$('fk').innerHTML='<option value="">Все операции</option>'+Object.entries(KINDS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-  ops();settle($('p-'+tab));
+  ops();fresh();settle($('p-'+tab));
 }
 
 // ---------- правка целей ----------
@@ -535,7 +541,7 @@ async function share(action){
   const box=$('share');
   try{
     const a=await post('access',{action});
-    box.innerHTML=`<div class="head"><h2>Доступ кредитора</h2></div><label>Ссылка только для просмотра<input readonly value="${esc(a.view)}"></label>
+    box.innerHTML=`${a.qr?`<div class="head"><h2>Открыть с телефона</h2></div><div class="phone"><svg viewBox="-4 -4 49 49" role="img" aria-label="QR-код ссылки"><path d="${a.qr}" fill="#000" shape-rendering="crispEdges"/></svg><div><p>Наведите камеру телефона на код. Откроется эта же страница, только для просмотра. Когда ноутбук выключен, на ней остаётся вся статистика по последним данным.</p><p><small>Код содержит ключ к данным: не показывайте его тем, кому не даёте доступ. Токенов в нём нет.</small></p></div></div><br>`:''}<div class="head"><h2>Доступ кредитора</h2></div><label>Ссылка только для просмотра<input readonly value="${esc(a.view)}"></label>
     ${a.edit?`<label>Ссылка с правом менять цели<input readonly value="${esc(a.edit)}"></label><p><small>По ней можно менять только цели. Сделки, деньги и токены недоступны. Кто угодно с этой ссылкой сможет править цели.</small></p>
     <label>Код правки от кредитора, если он прислал его в мессенджере<input id="code" placeholder="GOAL:…"></label><div class="controls"><button id="apply">Применить код</button><button id="off">Отозвать право правки</button><span id="serr" role="alert"></span></div>`
     :`<p>Сейчас кредитор может только смотреть.</p><div class="controls"><button id="on">Разрешить менять цели</button><span id="serr" role="alert"></span></div>`}`;
