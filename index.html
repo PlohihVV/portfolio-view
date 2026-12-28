@@ -71,7 +71,7 @@ input,select{border-color:var(--line)}button{cursor:pointer;transition:backgroun
 button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--surface)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#save,#print,#on,a.btn{background:linear-gradient(120deg,var(--accent2),var(--accent));color:var(--onaccent);font-weight:600}#print{display:inline-flex;gap:8px;align-items:center}
+#save,#print,#on,#bx-on,a.btn{background:linear-gradient(120deg,var(--accent2),var(--accent));color:var(--onaccent);font-weight:600}#print{display:inline-flex;gap:8px;align-items:center}
 #theme{padding:8px;display:grid;border-radius:11px}
 #chart{position:relative}#chart svg{display:block;width:100%;height:270px}
 #tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:10px;padding:6px 11px;font-size:13px;white-space:nowrap}#tip span{color:inherit;opacity:.75}
@@ -82,7 +82,7 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria
 #cal button i{font-style:normal;opacity:.8}#cal button.now{box-shadow:0 0 0 2px var(--accent)}
 #more{margin-top:14px}#msg{padding:90px 0;text-align:center}#demo{padding:12px 18px;background:var(--glow);box-shadow:none}#off-note{padding:14px 18px;box-shadow:inset 4px 0 var(--downfill);background:color-mix(in srgb,var(--downfill) 12%,var(--surface))}
 .phone{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.phone>div{flex:1 1 260px}.phone svg{width:190px;height:190px;background:#fff;border-radius:12px;flex:none}
-#gform .row{margin:0}#gform label{display:block;font-size:13px;color:var(--muted);margin-bottom:12px}#gform :is(input,select){display:block;width:100%;margin-top:4px}#gform button{width:auto}
+#gform .row{margin:0}#bx-form label{display:block;font-size:13px;color:var(--muted)}#bx-form input{display:block;width:100%;margin-top:4px}#bx-err{color:var(--down)}#p-bingx a{color:inherit}#gform label{display:block;font-size:13px;color:var(--muted);margin-bottom:12px}#gform :is(input,select){display:block;width:100%;margin-top:4px}#gform button{width:auto}
 #share p{margin:0 0 10px}#share input,#send textarea{width:100%;margin:4px 0 10px}#send textarea{font:13px/1.4 ui-monospace,Consolas,monospace;height:84px;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px}
 .acts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}a.btn{display:inline-block;text-decoration:none;font-size:14px;border-radius:10px;padding:7px 14px}
 #gerr,#serr{color:var(--down)}
@@ -122,6 +122,7 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria
 <div class="card row" id="hero" style="gap:0"><div id="account"></div><div id="periods"></div>
 <div id="chartbox"><div class="head"><h2 id="ctitle"></h2><div class="controls"><button data-c="2" aria-pressed="true">Результат</button><button data-c="1" aria-pressed="false">Стоимость счёта</button>
 <select id="span" aria-label="Период графика"><option value="30">30 дней</option><option value="90">90 дней</option><option value="365">Год</option><option value="0">Весь срок</option></select></div></div><div id="chart"></div></div></div>
+<div id="both"></div>
 <div id="month"></div>
 <div class="row half"><div class="card"><div class="head"><h2>Крупнейшие позиции</h2></div><div class="scroll" id="pos-top"></div></div>
 <div class="card"><div class="head"><h2>Последние дни</h2></div><div class="scroll" id="days-top"></div></div></div>
@@ -147,6 +148,14 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria
 <div class="card"><div class="head"><h2>По инструментам</h2><small class="since"></small></div><div class="scroll" id="instr"></div><p style="margin:10px 0 0"><small id="inote"></small></p></div>
 <div class="card"><div class="head"><h2>Из чего складывается</h2></div><div class="scroll" id="sums"></div></div></div></div>
 
+<div role="tabpanel" id="p-bingx" aria-labelledby="t-bingx"><div id="bx-key" class="card notice" hidden></div>
+<div id="bx-body"><div id="bx-note" class="card notice" hidden></div><div class="row c4" id="bx-cards"></div><div class="row c4" id="bx-periods"></div>
+<div class="card row"><div class="head"><h2>Открытые позиции</h2></div><div class="scroll" id="bx-pos"></div></div>
+<div class="row half"><div class="card"><div class="head"><h2>По инструментам</h2><small class="bx-since"></small></div><div class="scroll" id="bx-coins"></div></div>
+<div class="card"><div class="head"><h2>Из чего складывается</h2><small class="bx-since"></small></div><div class="scroll" id="bx-sums"></div></div></div>
+<div class="card row"><div class="head"><h2>Результаты</h2><div class="controls"><button data-b="d" aria-pressed="true">По дням</button><button data-b="w" aria-pressed="false">По неделям</button><button data-b="m" aria-pressed="false">По месяцам</button></div></div><div class="scroll" id="bx-days"></div><button id="bx-dmore" style="margin-top:14px">Показать ещё</button></div>
+<div class="card"><div class="head"><h2>Закрытые позиции</h2></div><div class="scroll" id="bx-closed"></div><button id="bx-more" style="margin-top:14px">Показать ещё</button></div></div></div>
+
 <div role="tabpanel" id="p-goals" aria-labelledby="t-goals"><div class="head"><h2>Цели</h2><button id="add" hidden>Добавить цель</button></div>
 <div id="wait" class="card notice" hidden></div>
 <form id="gform" class="card notice" hidden></form>
@@ -156,13 +165,13 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria
 <div id="share" class="card notice" hidden></div>
 <div class="card"><div class="head"><h2>Журнал правок</h2></div><div class="scroll" id="journal"></div></div></div>
 
-<p><small>Данные приходят из API Т-Инвестиций через программу на компьютере владельца счёта. Это не документ брокера: сверить цифры можно по официальному брокерскому отчёту за тот же период. Прошлые дни рассчитаны по операциям и ценам закрытия.</small></p>
+<p><small>Данные приходят из API Т-Инвестиций через программу на компьютере владельца счёта. Это не документ брокера: сверить цифры можно по официальному брокерскому отчёту за тот же период. Прошлые дни рассчитаны по операциям и ценам закрытия. Разделы «Результаты», «Позиции», «Операции», «Статистика» и «Цели» относятся к счёту в Т-Инвестициях.<span id="bx-foot" hidden> Счёт BingX считается отдельно, на вкладке «BingX».</span></small></p>
 </div>
 </main>
 <script>
 const $=id=>document.getElementById(id), LOCAL=['127.0.0.1','localhost'].includes(location.hostname);
 const KINDS={deposit:'Пополнения',withdraw:'Выводы',trade:'Сделки',fee:'Комиссии',margin:'Плата за плечо',futures:'Расчёты по фьючерсам',funding:'Перенос позиции (фандинг)',tax:'Налоги',other:'Прочее'};
-const TABS={overview:'Обзор',results:'Результаты',positions:'Позиции',ops:'Операции',stats:'Статистика',goals:'Цели',report:'Отчёт'};
+const TABS={overview:'Обзор',results:'Результаты',positions:'Позиции',ops:'Операции',stats:'Статистика',bingx:'BingX',goals:'Цели',report:'Отчёт'};
 const [D,PNL,TRADES,DEP,OUT,FEE,MARGIN,FUT,TAX,OTHER,FUND]=[0,1,2,3,4,5,6,7,8,9,10]; // столбцы S.days
 const nf=(v,d=0)=>{const t=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d}).format(v||0).replace('-','−');return/^−[0,]+$/.test(t)?t.slice(1):t};
 const rub=v=>nf(v)+'\u00a0₽', plus=(v,d)=>{const t=nf(v,d);return(v>0&&/[1-9]/.test(t)?'+':'')+t}, sign=v=>plus(v)+'\u00a0₽', cls=v=>v>0?'up':v<0?'down':'';
@@ -208,7 +217,7 @@ let fitting=0;const refit=()=>{cancelAnimationFrame(fitting);fitting=requestAnim
 new ResizeObserver(refit).observe($('app'));new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1)))refit()}).observe($('app'),{childList:true,subtree:true});document.fonts?.ready.then(refit);
 const money=v=>v==null?'нет данных':[plus(v),Math.abs(v)<.5?'':cls(v)];
 const card=(name,v,note,c='',box='card ')=>`<div class="${box}num"><span class="muted">${name}</span><b class="${c}">${v}</b><small>${note}</small></div>`;
-const PATHS={overview:'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M12 12l4-4',results:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',positions:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',ops:'M4 8h14l-4-4M20 16H6l4 4',stats:'M5 20v-8M12 20V4M19 20v-5',goals:'M5 21V4h13l-3 4 3 4H5',report:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',sun:'M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19',moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5',print:'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z'};
+const PATHS={overview:'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M12 12l4-4',results:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',positions:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',ops:'M4 8h14l-4-4M20 16H6l4 4',stats:'M5 20v-8M12 20V4M19 20v-5',goals:'M5 21V4h13l-3 4 3 4H5',bingx:'M4 7h13a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H4zM4 7l11-4v4M15 13h5',report:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',sun:'M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19',moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5',print:'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z'};
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 // Числа и кольца, которые плавно меняются: k отличает показатель, v его значение, f формат.
 const FMT={rub:v=>rub(v),sign:v=>sign(v),x:v=>nf(v,1)+'x'};
@@ -385,7 +394,8 @@ function report(){
   <h2>Цели и долги${open?'':', на сегодня'}</h2><div class="scroll">${table([['Цель','l'],['Сделано, ₽'],['Из, ₽'],['Прогресс'],['Осталось, ₽'],['Срок']],S.goals.map(g=>[esc(g.title),nf(g.done),nf(g.target),nf(g.done/g.target*100,1)+'%',nf(Math.max(0,g.target-g.done)),g.due?day(g.due):'не указан']),'Целей нет.')}</div>
   <h2>По дням</h2><div class="scroll">${table([['День','l'],['Результат, ₽'],['Сделок'],['Комиссии, ₽'],['Плечо, ₽'],['Фандинг, ₽']],rows.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5).map(r=>[brief(r[D]),money(r[PNL]),nf(r[TRADES]),nf(r[FEE]),nf(r[MARGIN]),nf(r[FUND])]),'Торговли не было.')}</div>
   <h2>Сделки недели</h2><div class="scroll">${table(OPS,trades.map(opRow),shift(week,6)<S.stats_from?`Список сделок хранится с ${day(S.stats_from)}.`:'Сделок не было.')}</div>
-  <p><small>Подготовлено программой владельца счёта по данным API Т-Инвестиций. Это не документ брокера, сверить можно по брокерскому отчёту за тот же период.</small></p>`;
+  ${S.bingx&&shift(week,6)>=S.bingx.since?`<h2>BingX за неделю</h2><div class="facts">${(()=>{const w=S.bingx.days.filter(r=>r[0]>=week&&r[0]<=to),n=w.reduce((a,r)=>a+bnet(r),0),c=S.bingx.closed.filter(x=>x[11]&&mskDay(x[3])>=week&&mskDay(x[3])<=to);return fact('Результат после комиссий и фандинга',`<span class="${tone(n)}">${usdSign(n)}</span>`)+fact('Комиссии и фандинг',usdSign(w.reduce((a,r)=>a+r[2]+r[3],0)))+fact('Закрытых позиций',nf(c.length))+fact('Счёт BingX сейчас',usd(S.bingx.total))})()}</div><p style="margin:6px 0 0"><small>BingX не входит в результаты выше. Открытые позиции в результат недели не включены.</small></p>`:''}
+  <p><small>Подготовлено программой владельца счёта по данным API Т-Инвестиций${S.bingx?' и BingX':''}. Это не документ брокера, сверить можно по брокерскому отчёту за тот же период.</small></p>`;
 }
 
 // Цена в валюте инструмента, под ней в рублях за штуку или контракт.
@@ -400,6 +410,47 @@ const opRow=o=>{
   return[stamp(d),pair((side>0?'Покупка':side<0?'Продажа':'Экспирация')+(act?', '+act:''),/^(Покупка|Продажа)$/.test(name)?'':esc(name)),esc(t),nf(q),both(p,unit,r),pair(plus(s,2)+'\u00a0₽',cur==null?'':dollars(cur,s<0?'−':'+')),closing?gain(res,per):act?'<span class="muted">открыта</span>':'нет данных']};
 const TRIPS=[['Инструмент','l'],['Открыта','l'],['Закрыта','l'],['Кол-во'],['Средняя входа'],['Средняя выхода'],['Результат'],['Расходы, ₽'],['Итог, ₽']];
 const tripRow=c=>[pair(esc(c[0]),c[1]>0?'Лонг':'Шорт'),stamp(c[2]),stamp(c[3]),nf(c[4]),`${exact(+c[5].toPrecision(6))}\u00a0${c[7]}`,`${exact(+c[6].toPrecision(6))}\u00a0${c[7]}`,gain(c[8],c[9]),nf(c[10]),money(c[8]+c[10])];
+
+// ---------- BingX, суммы в долларах ----------
+let bgroup='d',bshown=20,bclosed=20;
+const usd=(v,d=2)=>nf(v,d)+'\u00a0$',usdSign=v=>plus(v,2)+'\u00a0$',tone=v=>Math.abs(v)<.005?'':cls(v),dol=v=>[usdSign(v),tone(v)];
+const inRub=v=>S.usd?`≈ ${rub(v*S.usd)}`:'',inRubSign=v=>S.usd?`≈ ${sign(v*S.usd)}`:'';
+const bnet=r=>r[1]+r[2]+r[3]+r[4],bsum=(from,to='9999')=>S.bingx.days.filter(r=>r[0]>=from&&r[0]<=to).reduce((a,r)=>a+bnet(r),0);
+const BCLOSED=[['Инструмент','l'],['Открыта','l'],['Закрыта','l'],['Кол-во'],['Вход, $'],['Выход, $'],['Прибыль'],['Комиссии и фандинг'],['Итог']];
+const bclosedRow=c=>[pair(esc(c[0]),`${c[1]>0?'Лонг':'Шорт'}${c[10]?` ${c[10]}x`:''}${c[11]?'':', закрыта частично'}`),stamp(c[2]),stamp(c[3]),exact(c[4]),exact(+c[5].toPrecision(7)),exact(+c[6].toPrecision(7)),dol(c[7]),usdSign(c[8]),[pair(usdSign(c[9]),inRubSign(c[9])),tone(c[9])]];
+function bingx(){
+  const b=S.bingx,has=!!b;$('t-bingx').hidden=!has&&!(LOCAL&&!S.demo);$('bx-body').hidden=$('bx-foot').hidden=!has;
+  if($('t-bingx').hidden&&tab==='bingx')open('overview');
+  $('both').innerHTML=has&&S.usd?`<div class="card row"><div class="head"><h2>Все счета</h2><small>по курсу ${nf(S.usd,2)} ₽ за доллар</small></div><div class="c3 row" style="margin:0">${card('Т-Инвестиции',rub(S.value),'','','')}${card('BingX',rub(b.total*S.usd),usd(b.total),'','')}${card('Вместе',rub(S.value+b.total*S.usd),'цели и результаты считаются без BingX','','')}</div></div>`:'';
+  if(!has)return;
+  const late=new Date(S.time)-new Date(b.time)>9e5,upl=b.positions.reduce((a,p)=>a+p.pnl,0),vol=b.positions.reduce((a,p)=>a+p.value,0);
+  $('bx-note').hidden=!late&&!b.partial;$('bx-note').textContent=(late?`Биржа сейчас не отвечает, данные BingX на ${asOf(b.time)} МСК. `:'')+(b.partial?'Биржа отдала не все счета, стоимость показана только по бессрочным фьючерсам.':'');
+  $('bx-cards').innerHTML=card('Стоимость счёта BingX',usd(b.total),inRub(b.total))+card('По открытым позициям',usdSign(upl),inRubSign(upl),tone(upl))+card('Объём позиций',usd(vol),b.equity>0?`плечо к фьючерсному счёту ${nf(vol/b.equity,1)}x`:'')+card('Свободная маржа',usd(b.free),`занято ${usd(b.used)}`);
+  const from=S.today.slice(0,8)+'01',per=(n,v,t)=>card(n,usdSign(v),[inRubSign(v),t].filter(Boolean).join(', '),tone(v));
+  $('bx-periods').innerHTML=per('Сегодня',bsum(S.today),'')+per('Неделя',bsum(monday(S.today)),'с понедельника')+per('Месяц',bsum(from),`с ${day(from)}`)+per('Всё время в программе',bsum(''),`с ${day(b.since)}`);
+  $('bx-pos').innerHTML=table([['Инструмент','l'],['Кол-во'],['Средняя, $'],['Сейчас, $'],['Прибыль'],['Объём'],['Маржа'],['Ликвидация, $']],b.positions.map(p=>[pair(esc(p.t),`${p.side>0?'Лонг':'Шорт'} ${nf(p.lev)}x${p.std?', стандартный':''}`),exact(p.qty),exact(+p.avg.toPrecision(7)),exact(+p.price.toPrecision(7)),[pair(usdSign(p.pnl),inRubSign(p.pnl)),tone(p.pnl)],pair(usd(p.value),inRub(p.value)),usd(p.margin),p.liq>0?exact(+p.liq.toPrecision(7)):'—']),'Открытых позиций нет.');
+  document.querySelectorAll('.bx-since').forEach(e=>e.textContent='с '+day(b.since));
+  $('bx-coins').innerHTML=table([['Инструмент','l'],['Закрыто позиций'],['Комиссии и фандинг'],['Итог']],b.coins.map(c=>[esc(c[0]),nf(c[5]),usdSign(c[2]+c[3]),dol(bnet(c))]),'Сделок нет.');
+  const s=i=>b.days.reduce((a,r)=>a+r[i],0),wins=b.closed.filter(c=>c[11]),up=wins.filter(c=>c[9]>0).length;
+  $('bx-sums').innerHTML=table([['','l'],['Сумма']],[['Закрытые сделки',dol(s(1))],['Комиссии',dol(s(2))],['Фандинг',dol(s(3))],['Ликвидации и прочее',dol(s(4))],['<b>Итого</b>',dol(bsum(''))],['Закрытых позиций в плюсе',wins.length?`${nf(up)} из ${nf(wins.length)}`:'нет'],['Переведено на фьючерсный счёт',usd(b.moved.in)],['Переведено с него',usd(-b.moved.out)],...(b.moved.bonus?[['Бонусы биржи',usdSign(b.moved.bonus)]]:[]),...b.accounts.map(a=>['Счёт: '+esc(a[0]),usd(a[1])])],'');
+  const g=new Map();for(const r of b.days){const k=bgroup==='m'?r[0].slice(0,7):bgroup==='w'?monday(r[0]):r[0],t=g.get(k)||[k,0,0,0,0];for(let i=1;i<5;i++)t[i]+=r[i];g.set(k,t)}
+  const rows=[...g.values()].reverse(),page=rows.slice(0,bshown),top=Math.max(...page.map(r=>Math.abs(bnet(r)))),name=k=>bgroup==='m'?monthName(k):bgroup==='w'?`${brief(k).split(', ').pop()} – ${day(shift(k,6))}`:day(k);
+  $('bx-days').innerHTML=table([['Период','l'],['Итог'],['В рублях'],['Закрытые сделки'],['Комиссии'],['Фандинг']],page.map(r=>[name(r[0]),[usdSign(bnet(r))+dbar(bnet(r),top),tone(bnet(r))],S.usd?sign(bnet(r)*S.usd):'нет курса',usdSign(r[1]+r[4]),usdSign(r[2]),usdSign(r[3])]),'Закрытых сделок пока нет.');
+  $('bx-dmore').hidden=rows.length<=bshown;
+  $('bx-closed').innerHTML=table(BCLOSED,b.closed.slice(0,bclosed).map(bclosedRow),'Закрытых позиций пока нет.');$('bx-more').hidden=b.closed.length<=bclosed;
+}
+const BX_FORM=`<div class="head"><h2>Подключить BingX</h2></div><p style="margin-top:0">Создайте ключ на <a href="https://bingx.com/en/accounts/api" target="_blank" rel="noopener noreferrer">странице API в BingX</a> и оставьте только право «Чтение» (Read). Ключ с торговлей, переводами или выводом программа не примет.</p>
+<form id="bx-form" autocomplete="off"><div class="row c3" style="margin:0 0 12px"><label>API Key<input name="key" type="password" autocomplete="off" required></label><label>Secret Key<input name="secret" type="password" autocomplete="off" required></label></div><div class="controls"><button id="bx-on">Подключить</button><span id="bx-err" role="alert"></span></div></form>
+<p style="margin:12px 0 0"><small>Ключи сохранятся только на этом компьютере, в файле data\\secrets.json. На страницу по ссылке они не попадают. Данные BingX будут видны всем, у кого есть ссылка для просмотра. Биржа отдаёт историю бессрочных фьючерсов за последние 90 дней, дальше программа копит её сама.</small></p>`;
+let bxState='';
+async function bxKey(){
+  const box=$('bx-key');let a;try{a=await post('bingx',{action:'status'})}catch{return}
+  const now=a.on?(S?.bingx?'on':'wait')+(a.error||''):'off';if(now===bxState)return;bxState=now;box.hidden=false;
+  if(!a.on){box.innerHTML=BX_FORM;$('bx-form').onsubmit=async e=>{e.preventDefault();const f=e.target,b=$('bx-on');b.disabled=true;$('bx-err').textContent='Проверяю ключ…';
+    try{await post('bingx',{action:'connect',key:f.elements.key.value,secret:f.elements.secret.value});f.reset();bxKey()}catch(x){$('bx-err').textContent=x.message}b.disabled=false};return}
+  box.innerHTML=`<div class="controls"><span>${a.error?esc(a.error):S?.bingx?'BingX подключён, ключ только для чтения.':'Ключ принят. Читаю историю, это занимает до пары минут.'}</span><button id="bx-off">Отключить BingX</button></div>`;
+  $('bx-off').onclick=async()=>{const b=$('bx-off');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно отключить?';return}await post('bingx',{action:'off'}).catch(()=>{});setTimeout(tick,1500);bxKey()};
+}
 
 const POS=[['Инструмент','l'],['Сторона','l'],['Кол-во'],['Средняя'],['Сейчас'],['От средней'],['Прибыль, ₽'],['Объём']];
 // Для шорта рост цены даёт минус: знак совпадает с прибылью.
@@ -447,7 +498,7 @@ function render(){
   document.querySelector('[data-p=since]').textContent='С '+day(S.stats_from);classes();report();
   $('goals').innerHTML=S.goals.map(goal).join('');$('month').innerHTML=$('month2').innerHTML=monthCard();$('forecast').innerHTML=forecast();journal();rights();
   if(!$('fk').options.length)$('fk').innerHTML='<option value="">Все операции</option>'+Object.entries(KINDS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-  ops();fresh();settle($('p-'+tab));
+  ops();bingx();fresh();settle($('p-'+tab));
 }
 
 // ---------- правка целей ----------
@@ -558,15 +609,16 @@ function open(name,focus){
 }
 $('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" id="t-${k}" aria-controls="p-${k}">${icon(k)}${n}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)open(b.id.slice(2))};
-$('tabs').onkeydown=e=>{const n=Object.keys(TABS),s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s)open(n[(n.indexOf(tab)+s+n.length)%n.length],true)};
+$('tabs').onkeydown=e=>{const n=Object.keys(TABS).filter(k=>!$('t-'+k).hidden),s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s)open(n[(n.indexOf(tab)+s+n.length)%n.length],true)};
 
 async function tick(){
   if(secret)return;
-  try{S=await load();await checkRights();if(LOCAL&&!S.demo&&$('share').hidden)share('show');if(armed)fresh();else render()}catch(e){if(!S){$('msg').hidden=false;$('msg').textContent=e instanceof TypeError?'Нет связи. Повторяю попытку.':e.message}else fresh()}
+  try{S=await load();await checkRights();if(LOCAL&&!S.demo){if($('share').hidden)share('show');bxKey()}if(armed)fresh();else render()}catch(e){if(!S){$('msg').hidden=false;$('msg').textContent=e instanceof TypeError?'Нет связи. Повторяю попытку.':e.message}else fresh()}
 }
 const press=(sel,b)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{series=+b.dataset.c;press('[data-c]',b);chart()});
 document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{view=b.dataset.o;shown=50;press('[data-o]',b);ops()});
+document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bgroup=b.dataset.b;bshown=20;press('[data-b]',b);bingx()});$('bx-dmore').onclick=()=>{bshown+=40;bingx()};$('bx-more').onclick=()=>{bclosed+=50;bingx()};
 document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;rshown=30;press('[data-g]',b);results()});
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{span2=b.dataset.p;press('[data-p]',b);classes()});
 $('wprev').onclick=()=>{week=shift(week,-7);report()};$('wnext').onclick=()=>{week=shift(week,7);report()};
