@@ -304,8 +304,8 @@ function fresh(){
   const old=Date.now()-new Date(S.time)>9e5&&!S.demo;
   $('fresh').className=old?'stale':'muted';$('fresh').textContent=`Данные на ${asOf(S.time)} МСК`;
   $('off-note').hidden=!old;
-  $('off-note').innerHTML=LOCAL?`<b>Данные не обновляются, показаны последние на ${asOf(S.time)} МСК.</b> Проверьте чёрное окно программы: оно должно быть открыто, а интернет включён.`
-    :`<b>Ноутбук выключен, показаны последние данные на ${asOf(S.time)} МСК.</b> Все разделы работают, цифры обновятся, когда ноутбук и программа снова заработают.`;
+  $('off-note').innerHTML=LOCAL?`<b>Данные не обновляются, показаны последние на ${asOf(S.time)} МСК.</b> Если программа только что запустилась, свежие появятся в течение минуты. Если нет, проверьте, что её окно открыто и интернет включён.`
+    :`<b>Программа сейчас не работает, показаны последние данные на ${asOf(S.time)} МСК.</b> Все разделы работают, цифры обновятся, когда она снова заработает.`;
   const now=S.today===mskDay(new Date())||S.demo;document.querySelectorAll('.today').forEach(e=>e.textContent=now?'Сегодня':'За '+day(S.today).replace(/\u00a0\d{4}.*/,''));
 }
 
@@ -489,7 +489,7 @@ function bingx(){
   document.querySelectorAll('.bx-since').forEach(e=>e.textContent='с '+day(b.since));
   $('bx-coins').innerHTML=table([['Инструмент','l'],['Закрыто позиций'],['Комиссии и фандинг'],['Итог']],b.coins.map(c=>[esc(c[0]),nf(c[5]),usdSign(c[2]+c[3]),dol(bnet(c))]),'Сделок нет.');
   const s=i=>b.days.reduce((a,r)=>a+r[i],0),wins=b.closed.filter(c=>c[11]),up=wins.filter(c=>c[9]>0).length;
-  $('bx-sums').innerHTML=table([['','l'],['Сумма']],[['Закрытые сделки',dol(s(1))],['Комиссии',dol(s(2))],['Фандинг',dol(s(3))],['Ликвидации и прочее',dol(s(4))],['<b>Итого</b>',dol(bsum(''))],['Закрытых позиций в плюсе',wins.length?`${nf(up)} из ${nf(wins.length)}`:'нет'],['Переведено на фьючерсный счёт',usd(b.moved.in)],['Переведено с него',usd(-b.moved.out)],...(b.moved.bonus?[['Бонусы биржи',usdSign(b.moved.bonus)]]:[]),...b.accounts.map(a=>['Счёт: '+esc(a[0]),usd(a[1])])],'');
+  $('bx-sums').innerHTML=table([['','l'],['Сумма']],[['Закрытые сделки',dol(s(1))],['Комиссии',dol(s(2))],['Фандинг',dol(s(3))],['Ликвидации и прочее',dol(s(4))],['<b>Итого</b>',dol(bsum(''))],['Закрытых позиций в плюсе',wins.length?`${nf(up)} из ${nf(wins.length)}`:'нет'],...(b.moved.in||b.moved.out?[['Переведено на фьючерсный счёт',usd(b.moved.in)],['Переведено с него',usd(-b.moved.out)]]:[['Переводы на фьючерсный счёт','биржа их не отдала']]),...(b.moved.bonus?[['Бонусы биржи',usdSign(b.moved.bonus)]]:[]),...b.accounts.map(a=>['Счёт: '+esc(a[0]),usd(a[1])])],'');
   const g=new Map();for(const r of b.days){const k=bgroup==='m'?r[0].slice(0,7):bgroup==='w'?monday(r[0]):r[0],t=g.get(k)||[k,0,0,0,0];for(let i=1;i<5;i++)t[i]+=r[i];g.set(k,t)}
   const rows=[...g.values()].reverse(),page=rows.slice(0,bshown),top=Math.max(...page.map(r=>Math.abs(bnet(r)))),name=k=>bgroup==='m'?monthName(k):bgroup==='w'?`${brief(k).split(', ').pop()} – ${day(shift(k,6))}`:day(k);
   $('bx-days').innerHTML=table([['Период','l'],['Итог'],['В рублях'],['Закрытые сделки'],['Комиссии'],['Фандинг']],page.map(r=>[name(r[0]),[usdSign(bnet(r))+dbar(bnet(r),top),tone(bnet(r))],S.usd?sign(bnet(r)*S.usd):'нет курса',usdSign(r[1]+r[4]),usdSign(r[2]),usdSign(r[3])]),'Закрытых сделок пока нет.');
@@ -675,6 +675,7 @@ function upgrade(){
 // ---------- Telegram и крышка, только локальная страница ----------
 async function alwaysBox(action='status'){
   let a;try{a=await post('always',{action})}catch(x){if($('aw-err'))$('aw-err').textContent=x.message;return}
+  if(a.phone){$('srv-box').innerHTML='<div class="head"><h2>Где работает программа</h2><span class="chip up">на телефоне</span></div><p style="margin:0">Ноутбук можно выключать: данные, ссылка и бот обновляются с телефона, пока он на зарядке и в Wi-Fi. Вернуть на компьютер: закройте окно программы и выполните <code>start.bat local</code>.</p>';return}
   $('srv-box').innerHTML=`<div class="head"><h2>Работа с закрытой крышкой</h2>${a.on?'<span class="chip up">включено</span>':''}</div>
   <p style="margin-top:0">${a.on?'Закрывайте крышку, не выключая ноутбук: пока он на зарядке и в сети, данные, ссылка и бот обновляются. После перезагрузки программа запустится сама, когда вы войдёте в Windows.':'Чтобы телефон и бот получали свежие данные, ноутбук не нужно держать открытым. Кнопка отключает сон при закрытии крышки, когда он на зарядке, и добавляет программу в автозапуск.'}</p>
   <div class="controls">${a.supported?`<button id="aw">${a.on?'Вернуть как было':'Включить'}</button>`:'<span class="muted">Доступно только в Windows.</span>'}<span id="aw-err" role="alert"></span></div>
