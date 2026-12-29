@@ -260,7 +260,7 @@ const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${
 // Числа и кольца, которые плавно меняются: k отличает показатель, v его значение, f формат.
 const FMT={rub:v=>rub(v),sign:v=>sign(v),x:v=>nf(v,1)+'x'};
 const live=(k,v,f)=>`<span data-k="${k}" data-v="${v}" data-f="${f}">${FMT[f](v)}</span>`;
-const LEN=2*Math.PI*42,ring=(k,part)=>{const p=Math.max(0,Math.min(100,part));return`<div class="ring" role="img" aria-label="${nf(part)}%"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/>${p>0?`<circle cx="50" cy="50" r="42" data-k="${k}" data-v="${p}" data-f="ring" stroke-dasharray="${p/100*LEN} ${LEN}"/>`:''}</svg><span>${nf(part,Math.abs(part)<10&&part%1?1:0)}%</span></div>`};
+const LEN=2*Math.PI*42,ring=(k,part)=>{const p=Math.max(0,Math.min(100,part));return`<div class="ring" role="img" aria-label="${nf(Math.max(0,part))}%"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/>${p>0?`<circle cx="50" cy="50" r="42" data-k="${k}" data-v="${p}" data-f="ring" stroke-dasharray="${p/100*LEN} ${LEN}"/>`:''}</svg><span>${nf(Math.max(0,part),part>0&&part<10&&part%1?1:0)}%</span></div>`};
 const seen=new Map(),calm=matchMedia('(prefers-reduced-motion:reduce)');
 function settle(box){
   box.querySelectorAll('[data-k]').forEach(e=>{
@@ -286,8 +286,8 @@ function fresh(){
   const old=Date.now()-new Date(S.time)>9e5&&!S.demo;
   $('fresh').className=old?'stale':'muted';$('fresh').textContent=`Данные на ${asOf(S.time)} МСК`;
   $('off-note').hidden=!old;
-  $('off-note').innerHTML=LOCAL?`<b>Данные не обновляются, показаны последние на ${asOf(S.time)} МСК.</b> ${S.server?'Посмотрите сообщения сервера: start.bat log':'Проверьте чёрное окно программы: оно должно быть открыто, а интернет включён.'}`
-    :`<b>${S.server?'Программа на сервере не обновляет данные':'Ноутбук выключен'}, показаны последние данные на ${asOf(S.time)} МСК.</b> Все разделы работают, цифры обновятся, когда ${S.server?'связь восстановится':'ноутбук и программа снова заработают'}.`;
+  $('off-note').innerHTML=LOCAL?`<b>Данные не обновляются, показаны последние на ${asOf(S.time)} МСК.</b> Проверьте чёрное окно программы: оно должно быть открыто, а интернет включён.`
+    :`<b>Ноутбук выключен, показаны последние данные на ${asOf(S.time)} МСК.</b> Все разделы работают, цифры обновятся, когда ноутбук и программа снова заработают.`;
   const now=S.today===mskDay(new Date())||S.demo;document.querySelectorAll('.today').forEach(e=>e.textContent=now?'Сегодня':'За '+day(S.today).replace(/\u00a0\d{4}.*/,''));
 }
 
@@ -331,7 +331,7 @@ function goal(g){
   else if(g.type==='recover')note=`Считаем с ${day(g.base_date)} от ${rub(g.base_value)}, пополнения не учитываются как прибыль. Осталось ${rub(left)}${till(g)}.`;
   else note=left>0?`Осталось ${g.type==='debt'?'вернуть':'накопить'} ${rub(left)}${till(g)}.`:g.type==='debt'?'Возвращено.':'Накоплено.';
   if((g.type==='capital'||g.type==='recover')&&left>0){const e=eta(left,mainPace());note+=e.date||e.t.startsWith('больше')?` При текущем темпе: ${e.t.replace(/\.$/,'')}.`:e.bad?' <span class="down">При текущем темпе цель недостижима.</span>':''}
-  return`<div class="card goal">${ring('g'+esc(g.id),p)}<div><h2>${esc(g.title)}</h2><div><b class="${g.done<0?'down':''}">${rub(g.done)}</b> <span class="muted">из ${rub(g.target)}</span></div><small>${note}</small></div>${canEdit()?`<div class="acts"><button data-edit="${esc(g.id)}">Изменить</button><button data-del="${esc(g.id)}">Удалить</button></div>`:''}</div>`;
+  return`<div class="card goal">${ring('g'+esc(g.id),p)}<div><h2>${esc(g.title)}</h2><div><b class="${g.done<0?'down':''}">${rub(g.done)}</b> <span class="muted">${g.done<0?`сейчас, цель ${rub(g.target)}`:`из ${rub(g.target)}`}</span></div><small>${note}</small></div>${canEdit()?`<div class="acts"><button data-edit="${esc(g.id)}">Изменить</button><button data-del="${esc(g.id)}">Удалить</button></div>`:''}</div>`;
 }
 
 function ticks(lo,hi){const raw=(hi-lo)/4||1,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].find(x=>x*m>=raw)*m,o=[];for(let v=Math.floor(lo/st)*st;v<hi+st;v+=st)o.push(v);return o}
@@ -572,13 +572,19 @@ function year(){
 }
 $('year').onclick=e=>{const d=e.target.dataset?.d;if(d){month=d.slice(0,7);calendar();$('mtitle').scrollIntoView({block:'center',behavior:'smooth'})}};
 
-// ---------- Telegram и сервер, только локальная страница ----------
+// ---------- Telegram и крышка, только локальная страница ----------
+async function alwaysBox(action='status'){
+  let a;try{a=await post('always',{action})}catch(x){if($('aw-err'))$('aw-err').textContent=x.message;return}
+  $('srv-box').innerHTML=`<div class="head"><h2>Работа с закрытой крышкой</h2>${a.on?'<span class="chip up">включено</span>':''}</div>
+  <p style="margin-top:0">${a.on?'Закрывайте крышку, не выключая ноутбук: пока он на зарядке и в сети, данные, ссылка и бот обновляются. После перезагрузки программа запустится сама, когда вы войдёте в Windows.':'Чтобы телефон и бот получали свежие данные, ноутбук не нужно держать открытым. Кнопка отключает сон при закрытии крышки, когда он на зарядке, и добавляет программу в автозапуск.'}</p>
+  <div class="controls">${a.supported?`<button id="aw">${a.on?'Вернуть как было':'Включить'}</button>`:'<span class="muted">Доступно только в Windows.</span>'}<span id="aw-err" role="alert"></span></div>
+  <p style="margin-bottom:0"><small>Если ноутбук выключен полностью, бот на сообщения не отвечает, а кнопка «Дашборд» в нём и ссылка открывают всю статистику по последним данным.${a.on?'':' Перед тем как убрать закрытый ноутбук в сумку, снимите его с зарядки: от батареи он заснёт как обычно, если вы не меняли это в Windows.'}</small></p>`;
+  if($('aw'))$('aw').onclick=()=>{$('aw').disabled=true;alwaysBox(a.on?'off':'on').finally(()=>{if($('aw'))$('aw').disabled=false})};
+}
 let tgState='';
 async function tgBox(action={action:'status'}){
   let a;try{a=await post('telegram',action)}catch(x){if(action.action!=='status')throw x;return}
   const now=JSON.stringify([a.on,a.name,a.chat,a.link,a.error]);if(now===tgState)return;tgState=now;const box=$('tg-box');
-  $('srv-box').innerHTML=a.server?'<div class="head"><h2>Работа без ноутбука</h2></div><p style="margin:0">Программа работает на сервере: данные, ссылка и бот обновляются и при выключенном ноутбуке. Сообщения сервера: <code>start.bat log</code>. Вернуть программу на компьютер: <code>start.bat local</code>.</p>'
-    :`<div class="head"><h2>Работа без ноутбука</h2></div><p style="margin-top:0">Сейчас программа живёт на этом компьютере: пока он выключен, бот молчит, а по ссылке видны последние данные. Чтобы всё работало круглосуточно, её можно перенести на свой сервер.</p><ol><li>Арендуйте сервер с Ubuntu 24.04. Хватит самого простого: 1 ядро, 1 ГБ памяти.</li><li>Закройте окно программы и запустите в её папке <code>start.bat server</code>.</li><li>Введите адрес сервера и пароль. Программа сначала проверит, что с сервера открываются Т-Инвестиции и Telegram, и только потом перенесёт себя вместе с токенами и историей.</li></ol><small>После переноса start.bat открывает эту же страницу с сервера по защищённому каналу. Токены будут храниться и на сервере, поэтому пароль от него никому не давайте.</small>`;
   if(!a.on){
     box.innerHTML=`<div class="head"><h2>Подключить бота</h2></div><p style="margin-top:0">Бот присылает картинкой сводку, позиции, календарь месяца и неделю, сообщает о сделках и большом минусе за день. Отвечает только вам.</p>
     <ol><li>Откройте в Telegram <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a>, отправьте <code>/newbot</code>, придумайте имя.</li><li>Скопируйте токен, который он пришлёт, и вставьте сюда. В чаты его не отправляйте.</li></ol>
@@ -746,7 +752,7 @@ $('tabs').onkeydown=e=>{const n=Object.keys(TABS).filter(k=>!$('t-'+k).hidden),s
 
 async function tick(){
   if(secret)return;
-  try{S=await load();await checkRights();if(LOCAL&&!S.demo){if($('share').hidden)share('show');bxKey();tgBox()}if(armed)fresh();else render()}catch(e){if(!S){$('msg').hidden=false;$('msg').textContent=e instanceof TypeError?'Нет связи. Повторяю попытку.':e.message}else fresh()}
+  try{S=await load();await checkRights();if(LOCAL&&!S.demo){if($('share').hidden)share('show');bxKey();tgBox();if(!$('srv-box').innerHTML)alwaysBox()}if(armed)fresh();else render()}catch(e){if(!S){$('msg').hidden=false;$('msg').textContent=e instanceof TypeError?'Нет связи. Повторяю попытку.':e.message}else fresh()}
 }
 const press=(sel,b)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{series=+b.dataset.c;press('[data-c]',b);chart()});
