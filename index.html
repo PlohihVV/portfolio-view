@@ -74,7 +74,7 @@ input,select{border-color:var(--line)}button{cursor:pointer;transition:backgroun
 button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled){background:var(--ink);color:var(--surface)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#save,#print,#on,#bx-on,a.btn{background:linear-gradient(120deg,var(--accent2),var(--accent));color:var(--onaccent);font-weight:600}#print{display:inline-flex;gap:8px;align-items:center}
+#save,.btn-main,#print,#on,#bx-on,a.btn{background:linear-gradient(120deg,var(--accent2),var(--accent));color:var(--onaccent);font-weight:600}#print{display:inline-flex;gap:8px;align-items:center}
 #theme{padding:8px;display:grid;border-radius:11px}
 #chart{position:relative}#chart svg{display:block;width:100%;height:270px}
 #tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:10px;padding:6px 11px;font-size:13px;white-space:nowrap}#tip span{color:inherit;opacity:.75}
@@ -102,6 +102,22 @@ button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],button[aria
 .stack :is(table,tbody,tr){display:block}.stack thead{display:none}.stack tr{padding:10px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border:0}
 .stack td{display:flex;justify-content:space-between;gap:16px;border:0!important;padding:3px 0!important;white-space:normal;text-align:right}.stack td::before{content:attr(data-h);color:var(--muted);font-size:13px;text-align:left}.stack td[data-e]{display:none}
 .stack td:first-child{font-weight:600;text-align:left}.stack td:first-child::before,.stack td[data-h=""]::before{content:none}.stack .tick{font-weight:400}}
+:root[data-accent=blue]{--accent:#2f7de1!important;--accent2:#7db8ff!important;--series:light-dark(#1f66c1,#7db8ff)!important;--onaccent:#04162e!important;--glow:color-mix(in srgb,#2f7de1 16%,transparent)!important}
+:root[data-accent=violet]{--accent:#9673ea!important;--accent2:#c0a5ff!important;--series:light-dark(#6a43c6,#c0a5ff)!important;--onaccent:#160a33!important;--glow:color-mix(in srgb,#9673ea 16%,transparent)!important}
+:root[data-accent=teal]{--accent:#17a2a2!important;--accent2:#6fdcd6!important;--series:light-dark(#0b7575,#6fdcd6)!important;--onaccent:#032423!important;--glow:color-mix(in srgb,#17a2a2 16%,transparent)!important}
+:root[data-accent=rose]{--accent:#e5659a!important;--accent2:#ffabc9!important;--series:light-dark(#b5316a,#ffabc9)!important;--onaccent:#33071a!important;--glow:color-mix(in srgb,#e5659a 16%,transparent)!important}
+:root[data-accent=graphite]{--accent:#8494a3!important;--accent2:#c3ced8!important;--series:light-dark(#4a5a68,#c3ced8)!important;--onaccent:#0e161d!important;--glow:color-mix(in srgb,#8494a3 16%,transparent)!important}
+.sw[data-a=gold]{background:linear-gradient(135deg,#f6c453,#e79a16)}.sw[data-a=blue]{background:linear-gradient(135deg,#7db8ff,#2f7de1)}.sw[data-a=violet]{background:linear-gradient(135deg,#c0a5ff,#9673ea)}.sw[data-a=teal]{background:linear-gradient(135deg,#6fdcd6,#17a2a2)}.sw[data-a=rose]{background:linear-gradient(135deg,#ffabc9,#e5659a)}.sw[data-a=graphite]{background:linear-gradient(135deg,#c3ced8,#8494a3)}.off{display:none!important}
+/* настройка вида */
+[data-dense] .card:not(#hero){padding:14px 16px;border-radius:13px}[data-dense] .row{gap:10px;margin-bottom:10px}[data-dense] .notice{margin-bottom:10px}[data-dense] td{padding:6px 10px}[data-dense] .head{margin-bottom:9px}
+.half:has(>.off),.split:has(>.off){grid-template-columns:minmax(0,1fr)}
+.tune .blk{position:relative;outline:2px dashed color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:3px;border-radius:18px;min-height:56px}.tune .blk .blk{outline-offset:-5px;outline-width:1px}
+.tools{position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:4px;background:var(--ink);border-radius:11px;padding:4px;box-shadow:0 6px 18px -6px #0008}.tools button{background:none;color:var(--surface);padding:4px 9px;font-size:13px}.tools button:hover:not(:disabled){background:color-mix(in srgb,var(--surface) 22%,transparent)}.row.half>.tools,.row.split>.tools{top:-18px;right:auto;left:8px}.tune .blk:empty{display:none}
+#tuner{border:0}#tuner .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px 32px}#tuner label{display:block;font-size:13px;color:var(--muted);margin-bottom:14px}#tuner input[type=text],#tuner textarea{display:block;width:100%;margin-top:4px}#tuner textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 12px;height:84px;resize:vertical}
+.sws{display:flex;gap:9px;margin:6px 0 16px}.sw{width:34px;height:34px;padding:0;border-radius:50%}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--ink)}
+.tline{display:flex;gap:6px;align-items:center;margin-bottom:6px}.tline input{flex:1;min-width:0;margin:0!important}.tline button{padding:7px 10px}.tline.gone input{opacity:.5}
+#gear,#theme{flex:none}#gear{padding:8px;display:grid;border-radius:11px}#note{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){#tuner .grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){#theme{margin-left:0!important}#gear{margin-left:auto}#gear[hidden]+#theme{margin-left:auto!important}}
 /* анализ */
 .cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:190px}.cols>div{display:grid;grid-template-rows:1fr auto;gap:6px;min-width:0;text-align:center;font-size:12.5px;color:var(--muted)}
 .cols .bar{position:relative}.cols .bar::before{content:"";position:absolute;left:-3px;right:-3px;top:var(--z);border-top:1px solid var(--muted);opacity:.5}
@@ -136,8 +152,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}#bar head
 <main>
 <p id="msg">Загружаю данные…</p>
 <div id="app" hidden>
-<div id="bar"><header><h1 id="title"></h1><span id="fresh" class="muted" role="status"></span><button id="theme" aria-label="Сменить тему"></button></header>
+<div id="bar"><header><h1 id="title"></h1><span id="fresh" class="muted" role="status"></span><button id="gear" aria-label="Настроить вид" title="Настроить вид" hidden></button><button id="theme" aria-label="Сменить тему"></button></header>
 <div role="tablist" aria-label="Разделы" id="tabs"></div></div>
+<div id="tuner" class="card notice" hidden></div>
 <div id="off-note" class="card notice" role="status" hidden></div>
 <div id="demo" class="card notice" hidden><b>Демо.</b> Все суммы, сделки и инструменты на этой странице выдуманы.</div>
 
@@ -145,6 +162,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}#bar head
 <div class="card row" id="hero" style="gap:0"><div id="account"></div><div id="periods"></div>
 <div id="chartbox"><div class="head"><h2 id="ctitle"></h2><div class="controls"><button data-c="2" aria-pressed="true">Результат</button><button data-c="1" aria-pressed="false">Стоимость счёта</button>
 <select id="span" aria-label="Период графика"><option value="30">30 дней</option><option value="90">90 дней</option><option value="365">Год</option><option value="0">Весь срок</option></select></div></div><div id="chart"></div></div></div>
+<div id="note-box" class="card row" hidden><div class="head"><h2>Заметка</h2></div><div id="note"></div></div>
 <div id="both"></div>
 <div id="month"></div>
 <div class="row half"><div class="card"><div class="head"><h2>Крупнейшие позиции</h2></div><div class="scroll" id="pos-top"></div></div>
@@ -201,7 +219,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}#bar head
 <div id="share" class="card notice" hidden></div>
 <div class="card"><div class="head"><h2>Журнал правок</h2></div><div class="scroll" id="journal"></div></div></div>
 
-<p><small>Данные приходят из API Т-Инвестиций через программу владельца счёта. Это не документ брокера: сверить цифры можно по официальному брокерскому отчёту за тот же период. Прошлые дни рассчитаны по операциям и ценам закрытия. Разделы «Результаты», «Позиции», «Операции», «Статистика» и «Цели» относятся к счёту в Т-Инвестициях.<span id="bx-foot" hidden> Счёт BingX считается отдельно, на вкладке «BingX».</span></small></p>
+<p><small>Данные приходят из API Т-Инвестиций через программу владельца счёта. Это не документ брокера: сверить цифры можно по официальному брокерскому отчёту за тот же период. Прошлые дни рассчитаны по операциям и ценам закрытия. Разделы «Результаты», «Позиции», «Операции», «Статистика» и «Цели» относятся к счёту в Т-Инвестициях.<span id="hid" hidden></span><span id="bx-foot" hidden> Счёт BingX считается отдельно, на вкладке «BingX».</span></small></p>
 </div>
 </main>
 <script>
@@ -255,7 +273,7 @@ let fitting=0;const refit=()=>{cancelAnimationFrame(fitting);fitting=requestAnim
 new ResizeObserver(refit).observe($('app'));new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1)))refit()}).observe($('app'),{childList:true,subtree:true});document.fonts?.ready.then(refit);
 const money=v=>v==null?'нет данных':[plus(v),Math.abs(v)<.5?'':cls(v)];
 const card=(name,v,note,c='',box='card ')=>`<div class="${box}num"><span class="muted">${name}</span><b class="${c}">${v}</b><small>${note}</small></div>`;
-const PATHS={insight:'M4 19l5-6 4 3 7-9M15 7h5v5',telegram:'M21 4L3 11l6 2.5L18 7l-7 8 7 5z',overview:'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M12 12l4-4',results:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',positions:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',ops:'M4 8h14l-4-4M20 16H6l4 4',stats:'M5 20v-8M12 20V4M19 20v-5',goals:'M5 21V4h13l-3 4 3 4H5',bingx:'M4 7h13a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H4zM4 7l11-4v4M15 13h5',report:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',sun:'M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19',moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5',print:'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z'};
+const PATHS={gear:'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0',insight:'M4 19l5-6 4 3 7-9M15 7h5v5',telegram:'M21 4L3 11l6 2.5L18 7l-7 8 7 5z',overview:'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0M12 12l4-4',results:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',positions:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',ops:'M4 8h14l-4-4M20 16H6l4 4',stats:'M5 20v-8M12 20V4M19 20v-5',goals:'M5 21V4h13l-3 4 3 4H5',bingx:'M4 7h13a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H4zM4 7l11-4v4M15 13h5',report:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',sun:'M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19',moon:'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5',print:'M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z'};
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 // Числа и кольца, которые плавно меняются: k отличает показатель, v его значение, f формат.
 const FMT={rub:v=>rub(v),sign:v=>sign(v),x:v=>nf(v,1)+'x'};
@@ -328,6 +346,7 @@ function forecast(){
 function goal(g){
   const p=g.done/g.target*100,left=g.target-g.done;let note='';
   if(g.type==='capital')note=(left>0?`Осталось ${rub(left)}${till(g)}.`:'Цель достигнута.');
+  else if(g.whole)note=left>0?`Осталось отбить ${rub(left)}: это весь убыток с открытия счёта на сегодня. Каждый рубль прибыли уменьшает остаток, пополнения не влияют.`:'Весь убыток отбит.';
   else if(g.type==='recover')note=`Считаем с ${day(g.base_date)} от ${rub(g.base_value)}, пополнения не учитываются как прибыль. Осталось ${rub(left)}${till(g)}.`;
   else note=left>0?`Осталось ${g.type==='debt'?'вернуть':'накопить'} ${rub(left)}${till(g)}.`:g.type==='debt'?'Возвращено.':'Накоплено.';
   if((g.type==='capital'||g.type==='recover')&&left>0){const e=eta(left,mainPace());note+=e.date||e.t.startsWith('больше')?` При текущем темпе: ${e.t.replace(/\.$/,'')}.`:e.bad?' <span class="down">При текущем темпе цель недостижима.</span>':''}
@@ -572,6 +591,87 @@ function year(){
 }
 $('year').onclick=e=>{const d=e.target.dataset?.d;if(d){month=d.slice(0,7);calendar();$('mtitle').scrollIntoView({block:'center',behavior:'smooth'})}};
 
+// ---------- настройка вида ----------
+// Блоки, которые можно двигать и скрывать: по внутреннему id, вложенный список означает ряд из двух карточек.
+const BLOCKS={'p-overview':['hero','note-box','both','month',['pos-top','days-top']],'p-results':[['cal','daystats'],'yearbox','results'],'p-positions':['posstats','sharebox','pos'],'p-stats':['classes',['instr','sums']],
+'p-insight':['facts','riskbox','dd',['wd','hr'],['ls','hold'],['best','worst']],'bx-body':['bx-cards','bx-periods','bx-pos',['bx-coins','bx-sums'],'bx-days','bx-closed'],'p-goals':['month2','forecast','goals','journal']};
+const NAMES={hero:'Стоимость и график',both:'Все счета',month:'Цель месяца',month2:'Цель месяца',posstats:'Показатели позиций','bx-cards':'Показатели BingX','bx-periods':'Результат BingX по периодам',goals:'Карточки целей','note-box':'Заметка'};
+const up1=(id,box)=>{let e=$(id);while(e&&e.parentElement!==box)e=e.parentElement;return e};
+const LAY=[];// {key, el, box, home}
+for(const [p,list] of Object.entries(BLOCKS))for(const b of list){const box=$(p);if(!Array.isArray(b)){LAY.push({key:b,el:up1(b,box),box,home:p});continue}
+  const row=up1(b[0],box);LAY.push({key:'row-'+b[0],el:row,box,home:p,row:true});for(const x of b)LAY.push({key:x,el:up1(x,row),box:row,home:'row-'+b[0]})}
+LAY.forEach(b=>b.el.classList.add('blk'));
+const blockName=b=>NAMES[b.key]||b.el.querySelector('h2')?.textContent||b.key;
+let V={},tuning=false,holdView=0,showAll=false,saving=0;
+const COLORS={gold:'Золотой',blue:'Синий',violet:'Фиолетовый',teal:'Бирюзовый',rose:'Розовый',graphite:'Серый'};
+const cleanView=v=>({accent:'gold',dense:false,tabs:[],off:[],order:{},names:{},note:'',...v});
+function applyView(){
+  if(Date.now()>holdView&&!tuning)V=cleanView(S.view);
+  const root=document.documentElement,gone=k=>!showAll&&V.off.includes(k);
+  root.dataset.accent=V.accent;root.toggleAttribute('data-dense',!!V.dense);document.body.classList.toggle('tune',tuning);
+  for(const home of new Set(LAY.map(b=>b.home))){
+    const list=LAY.filter(b=>b.home===home),box=list[0].box,want=V.order[home]||[],rank=b=>{const i=want.indexOf(b.key);return i<0?100+list.indexOf(b):i},sorted=[...list].sort((a,b)=>rank(a)-rank(b));
+    const now=[...box.children].filter(e=>list.some(b=>b.el===e));
+    if(sorted.some((b,i)=>now[i]!==b.el)){const slots=now.map(e=>{const m=document.createComment('');e.before(m);return m});sorted.forEach((b,i)=>slots[i].replaceWith(b.el))}
+    for(const b of list)b.el.classList.toggle('off',gone(b.key)||!!b.row&&LAY.filter(x=>x.home===b.key).every(x=>gone(x.key)));
+  }
+  const tabs=[...V.tabs.filter(k=>TABS[k]),...Object.keys(TABS).filter(k=>!V.tabs.includes(k))],bar=$('tabs');
+  if(tabs.some((k,i)=>bar.children[i]!==$('t-'+k)))tabs.forEach(k=>bar.append($('t-'+k)));
+  for(const k of tabs){const t=$('t-'+k),n=V.names[k]||TABS[k];t.classList.toggle('off',k!=='overview'&&k!=='telegram'&&gone('tab-'+k));if(t.lastChild.textContent!==n)t.lastChild.textContent=n}
+  if($('t-'+tab).classList.contains('off'))open('overview');
+  $('note-box').hidden=!V.note;$('note').textContent=V.note;
+  const n=V.off.length;$('hid').hidden=!n||tuning;if(n&&!tuning)$('hid').innerHTML=` Владелец скрыл разделов и блоков: ${n}. <button data-tune="all" style="padding:2px 9px;font-size:12.5px">${showAll?'Скрыть снова':'Показать всё'}</button>`;
+  $('gear').hidden=!LOCAL&&!S.demo;tools();
+}
+function tools(){
+  document.querySelectorAll('.tools').forEach(t=>{if(!tuning||!t.parentElement.classList.contains('blk'))t.remove()});
+  if(!tuning)return;
+  for(const b of LAY){if(b.el.querySelector(':scope>.tools')||b.el.hidden||(!b.row&&!b.el.innerHTML))continue;
+    const side=b.home.startsWith('row-');b.el.insertAdjacentHTML('afterbegin',`<div class="tools"><button data-tune="up" data-key="${b.key}" aria-label="Раньше: ${esc(blockName(b))}">${side?'←':'↑'}</button><button data-tune="down" data-key="${b.key}" aria-label="Позже: ${esc(blockName(b))}">${side?'→':'↓'}</button>${b.row?'':`<button data-tune="hide" data-key="${b.key}">Скрыть</button>`}</div>`)}
+}
+function tuner(){
+  const box=$('tuner');box.hidden=!tuning;if(!tuning)return;
+  const tabs=[...$('tabs').children].map(t=>t.id.slice(2)).filter(k=>k!=='telegram'),lost=V.off.filter(k=>!k.startsWith('tab-')&&LAY.some(b=>b.key===k));
+  box.innerHTML=`<div class="head"><h2>Настроить вид</h2><div class="controls"><span id="tsaid" class="muted" role="status"></span><button data-tune="reset">Вернуть как было</button><button data-tune="done" class="btn-main">Готово</button></div></div>
+  <p style="margin-top:0"><small>${S.demo?'Это демо: вид меняется только у вас и не сохраняется.':'Изменения видны сразу и сохраняются сами. Через пару минут такой же вид будет на телефоне и по ссылке.'} Блоки двигаются кнопками на них самих, на любой вкладке.</small></p>
+  <div class="grid"><div><label>Название страницы<input type="text" id="t-title" maxlength="60" value="${esc(S.title)}"></label>
+  <span class="muted" style="font-size:13px">Цвет</span><div class="sws">${Object.entries(COLORS).map(([k,n])=>`<button class="sw" data-tune="color" data-a="${k}" aria-pressed="${V.accent===k}" aria-label="${n}" title="${n}"></button>`).join('')}</div>
+  <div class="controls" style="margin-bottom:14px"><button data-tune="loose" aria-pressed="${!V.dense}">Просторно</button><button data-tune="dense" aria-pressed="${!!V.dense}">Плотно</button></div>
+  <label>Заметка на «Обзоре», её увидят и по ссылке<textarea id="t-note" maxlength="2000" placeholder="Например: план на месяц или правила торговли">${esc(V.note)}</textarea></label></div>
+  <div><span class="muted" style="font-size:13px;display:block;margin-bottom:6px">Вкладки: порядок, название, видимость</span>${tabs.map((k,i)=>{const no=V.off.includes('tab-'+k);return`<div class="tline ${no?'gone':''}"><input type="text" data-tab="${k}" maxlength="24" value="${esc(V.names[k]||TABS[k])}" aria-label="Название вкладки ${TABS[k]}"><button data-tune="tabup" data-key="${k}" ${i?'':'disabled'} aria-label="Раньше">↑</button><button data-tune="tabdown" data-key="${k}" ${i<tabs.length-1?'':'disabled'} aria-label="Позже">↓</button><button data-tune="tabhide" data-key="${k}" ${k==='overview'?'disabled':''} style="min-width:92px">${no?'Показать':'Скрыть'}</button></div>`}).join('')}</div></div>
+  ${lost.length?`<div class="controls" style="margin-top:8px"><span class="muted">Скрытые блоки:</span>${lost.map(k=>`<button data-tune="show" data-key="${k}">+ ${esc(blockName(LAY.find(b=>b.key===k)))}</button>`).join('')}</div>`:''}
+  <p style="margin-bottom:0"><small>Скрытие убирает блок с глаз, но не из данных: внизу страницы по ссылке будет написано, что часть скрыта, и её можно раскрыть.</small></p>`;
+}
+function keepView(title){
+  holdView=Date.now()+8000;if(title!=null)S.title=title||S.title;applyView();$('title').textContent=document.title=S.title;
+  if(S.demo)return;clearTimeout(saving);
+  saving=setTimeout(async()=>{const say=t=>{if($('tsaid'))$('tsaid').textContent=t};try{await post('view',{view:V,title:S.title});say('Сохранено')}catch(x){say(x.message)}},400);
+}
+const step=(list,k,n)=>{const i=list.indexOf(k),j=i+n;if(i<0||j<0||j>=list.length)return list;const a=[...list];[a[i],a[j]]=[a[j],a[i]];return a};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tune]');if(!b)return;e.stopPropagation();e.preventDefault();const k=b.dataset.key,act=b.dataset.tune;
+  if(act==='all'){showAll=!showAll;applyView();return}
+  if(act==='done'){tuning=false;applyView();tuner();return}
+  if(act==='up'||act==='down'){
+    const x=LAY.find(x=>x.key===k),els=[...x.box.children].map(c=>LAY.find(y=>y.el===c)).filter(Boolean),seen=els.filter(y=>y.el.offsetHeight),keys=els.map(y=>y.key),i=seen.indexOf(x),to=seen[i+(act==='up'?-1:1)];
+    if(!to)return;const a=keys.filter(y=>y!==k);a.splice(a.indexOf(to.key)+(act==='up'?0:1),0,k);V.order={...V.order,[x.home]:a};keepView();if(!x.home.startsWith('row-'))x.el.scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});return}
+  if(act==='hide')V.off=[...V.off,k];if(act==='show')V.off=V.off.filter(x=>x!==k);
+  if(act==='tabhide'){const t='tab-'+k;V.off=V.off.includes(t)?V.off.filter(x=>x!==t):[...V.off,t]}
+  if(act==='tabup'||act==='tabdown')V.tabs=step([...$('tabs').children].map(t=>t.id.slice(2)).filter(x=>x!=='telegram'),k,act==='tabup'?-1:1).concat('telegram');
+  if(act==='color')V.accent=b.dataset.a;if(act==='dense'||act==='loose')V.dense=act==='dense';
+  if(act==='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно вернуть?';return}V=cleanView({note:V.note})}
+  keepView();tuner();if(S&&tab==='overview')chart();
+},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='t-title')keepView(t.value.trim());else if(t.id==='t-note'){V.note=t.value;keepView()}else if(t.dataset?.tab){V.names={...V.names,[t.dataset.tab]:t.value.trim()};if(V.names[t.dataset.tab]===TABS[t.dataset.tab])delete V.names[t.dataset.tab];keepView()}});
+$('gear').innerHTML=icon('gear');$('gear').onclick=()=>{tuning=!tuning;showAll=false;applyView();tuner();if(tuning)scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})};
+// Новая версия страницы: открытая вкладка перезагружается сама, если владелец сейчас ничего не вводит.
+let build='',newer=0;
+function upgrade(){
+  if(!S.page||S.demo)return;if(!build){build=S.page;return}if(build===S.page){newer=0;return}
+  newer=newer||Date.now();const busy=tuning||!$('gform').hidden||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+  if(!busy&&Date.now()-newer>=(LOCAL?0:18e4)){try{sessionStorage.setItem('tab',tab)}catch{}location.reload()}
+}
+
 // ---------- Telegram и крышка, только локальная страница ----------
 async function alwaysBox(action='status'){
   let a;try{a=await post('always',{action})}catch(x){if($('aw-err'))$('aw-err').textContent=x.message;return}
@@ -637,7 +737,7 @@ function render(){
   document.querySelector('[data-p=since]').textContent='С '+day(S.stats_from);classes();report();
   $('goals').innerHTML=S.goals.map(goal).join('');$('month').innerHTML=$('month2').innerHTML=monthCard();$('forecast').innerHTML=forecast();journal();rights();
   if(!$('fk').options.length)$('fk').innerHTML='<option value="">Все операции</option>'+Object.entries(KINDS).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-  ops();bingx();insight();shares();year();$('t-telegram').hidden=!LOCAL||S.demo;fresh();settle($('p-'+tab));
+  ops();bingx();insight();shares();year();$('t-telegram').hidden=!LOCAL||S.demo;applyView();upgrade();fresh();settle($('p-'+tab));
 }
 
 // ---------- правка целей ----------
@@ -746,9 +846,9 @@ function open(name,focus){
   tab=name;for(const k in TABS){const on=k===name;$('p-'+k).hidden=!on;const t=$('t-'+k);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus();if(on)t.scrollIntoView({block:'nearest',inline:'nearest'})}
   if(S&&name==='overview')chart();if(S&&name==='insight')drawdown();if(name==='results')yearEnd();if(S)settle($('p-'+name));
 }
-$('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" id="t-${k}" aria-controls="p-${k}">${icon(k)}${n}</button>`).join('');
+$('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" id="t-${k}" aria-controls="p-${k}">${icon(k)}<span>${n}</span></button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)open(b.id.slice(2))};
-$('tabs').onkeydown=e=>{const n=Object.keys(TABS).filter(k=>!$('t-'+k).hidden),s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s)open(n[(n.indexOf(tab)+s+n.length)%n.length],true)};
+$('tabs').onkeydown=e=>{const n=[...$('tabs').children].filter(t=>!t.hidden&&!t.classList.contains('off')).map(t=>t.id.slice(2)),s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s)open(n[(n.indexOf(tab)+s+n.length)%n.length],true)};
 
 async function tick(){
   if(secret)return;
@@ -777,7 +877,7 @@ $('fk').onchange=$('ft').oninput=$('fd').onchange=()=>{shown=50;ops()};$('more')
 $('freset').onclick=()=>{$('fk').value=$('ft').value=$('fd').value='';shown=50;ops()};
 addEventListener('resize',()=>{if(S){chart();calendar();drawdown()}});addEventListener('hashchange',()=>{S=null;tick()});
 if(location.hash.includes('tgWebApp')){const say=(t,d={})=>{try{window.TelegramWebviewProxy?.postEvent(t,JSON.stringify(d))}catch{}};say('web_app_ready');say('web_app_expand')}
-open('overview');tick();if(!window.__SNAPSHOT__)setInterval(tick,LOCAL?5000:90000);setInterval(fresh,30000);
+let last='overview';try{last=sessionStorage.getItem('tab')||last;sessionStorage.removeItem('tab')}catch{}open(TABS[last]?last:'overview');tick();if(!window.__SNAPSHOT__)setInterval(tick,LOCAL?5000:90000);setInterval(fresh,30000);
 </script>
 </body>
 </html>
