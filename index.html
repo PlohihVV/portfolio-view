@@ -241,6 +241,8 @@ const asOf=s=>stamp(s).replace(/\.\d\d,/,'');
 const stamp=s=>new Date(s).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'});
 const mskDay=s=>new Date(+new Date(s)+108e5).toISOString().slice(0,10);
 const price=v=>nf(v,Math.abs(v)<100?2:Math.abs(v)<10000?1:0);
+const waits=()=>{const u=S.unsettled;if(!u||Math.abs(u.sum)<1&&!u.unknown.length)return'';
+  return`${Math.abs(u.sum)<1?'':`<dt>Ещё не рассчитано по фьючерсам</dt><dd class="${cls(u.sum)}" title="${esc(u.rows.map(r=>r[0]+' '+sign(r[1])).join(', '))}">${sign(u.sum)}</dd><dt>Счёт после расчёта, около</dt><dd>${rub(S.value+u.sum)}</dd>`}${u.unknown.length?`<dt>Расчёт неизвестен</dt><dd>${esc(u.unknown.join(', '))}</dd>`:''}`};
 const exact=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:9}).format(v||0).replace('-','−');
 // Telegram дописывает свои параметры к адресу после ключа.
 const hashKey=()=>location.hash.slice(1).split(/[&?]/)[0];
@@ -732,7 +734,7 @@ function render(){
     +(L?per('s','С '+day(L.start),L.result,`на старте ${rub(L.value)}, внесено минус выведено: ${rub(L.net)}`):'')+(L?.hidden?'':per('y',`С ${day(S.stats_from)}`,S.result,`внесено минус выведено: ${rub(S.net)}`)+per('a','Весь срок',S.result_all,`с ${day(S.first_day)}, внесено минус выведено: ${rub(S.net_all)}`));
   const pnl=S.positions.reduce((s,p)=>s+p.pnl,0);
   $('account').innerHTML=`<div class="big"><span class="muted">Стоимость счёта</span><b>${live('v',S.value,'rub')}</b><span class="chip ${cls(S.day)}"><span class="today">Сегодня</span> ${live('d',S.day,'sign')} (${plus(S.day_pct,2)}%)</span></div>
-  <dl><dt>Плечо, позиции к счёту</dt><dd>${S.leverage==null?'нет данных':live('l',S.leverage,'x')}</dd><dt>Объём позиций</dt><dd>${live('e',S.exposure,'rub')}</dd><dt>По открытым позициям</dt><dd class="${cls(pnl)}">${live('p',pnl,'sign')}</dd></dl>`;
+  <dl><dt>Плечо, позиции к счёту</dt><dd>${S.leverage==null?'нет данных':live('l',S.leverage,'x')}</dd><dt>Объём позиций</dt><dd>${live('e',S.exposure,'rub')}</dd><dt>По открытым позициям</dt><dd class="${cls(pnl)}">${live('p',pnl,'sign')}</dd>${waits()}</dl>`;
   if(!$('chart').matches(':hover'))chart();
   $('pos-top').innerHTML=table([['Инструмент','l'],['Объём, ₽'],['От средней'],['Прибыль, ₽']],S.positions.slice(0,6).map(p=>[badge(p,`${p.qty<0?'Шорт':'Лонг'}, ${nf(Math.abs(p.qty))} шт.`),nf(Math.abs(p.value)),pct(p),money(p.pnl)]),'Открытых позиций нет.');
   const last=S.days.filter(r=>r[TRADES]||Math.abs(r[PNL]||0)>=.5).slice(-7).reverse(),most=Math.max(...last.map(r=>Math.abs(r[PNL]||0)));
