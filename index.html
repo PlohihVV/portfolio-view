@@ -846,6 +846,10 @@ $('goals').onclick=async e=>{
 // Точка старта для кредитора, только локальная страница.
 async function lender(data={action:'status'}){
   const box=$('lend');let a;try{a=await post('lender',data)}catch(x){if($('l-err'))$('l-err').textContent=x.message;return}
+  if(a.ask){
+    $('l-err').innerHTML=`<b>${esc(a.ask)}</b> Отозвать увиденное нельзя. <button id="l-yes">Да, открыть</button> <button id="l-no">Оставить скрытой</button>`;
+    $('l-yes').onclick=async()=>{await lender({...data,confirm:true});share('show')};$('l-no').onclick=()=>lender();$('l-no').focus();return;
+  }
   box.innerHTML=`<div class="head"><h2>Точка старта для кредитора</h2>${a.on?'<span class="chip up">включена</span>':''}</div>
   <p style="margin-top:0">${a.on?`Кредитор видит результат с ${day(a.date)}, на старте ${rub(a.value)}. ${a.show?'История до этой даты ему тоже видна.':'История до этой даты ему не передаётся.'}`:'Сейчас кредитор видит то же, что и вы. Задайте дату, с которой для него всё считается от нуля. Стоимость счёта на старте берётся на конец предыдущего дня.'}</p>
   <div class="controls" style="align-items:end"><label>Начало отсчёта<input type="date" id="l-date" value="${a.date||a.today||''}" min="${a.min||''}" max="${a.today||''}"></label>
