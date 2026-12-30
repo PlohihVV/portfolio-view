@@ -493,7 +493,7 @@ function bingx(){
   document.querySelectorAll('.bx-since').forEach(e=>e.textContent='с '+day(b.since));
   $('bx-coins').innerHTML=table([['Инструмент','l'],['Закрыто позиций'],['Комиссии и фандинг'],['Итог']],b.coins.map(c=>[esc(c[0]),nf(c[5]),usdSign(c[2]+c[3]),dol(bnet(c))]),'Сделок нет.');
   const s=i=>b.days.reduce((a,r)=>a+r[i],0),wins=b.closed.filter(c=>c[11]),up=wins.filter(c=>c[9]>0).length;
-  $('bx-sums').innerHTML=table([['','l'],['Сумма']],[['Закрытые сделки',dol(s(1))],['Комиссии',dol(s(2))],['Фандинг',dol(s(3))],['Ликвидации и прочее',dol(s(4))],['<b>Итого</b>',dol(bsum(''))],['Закрытых позиций в плюсе',wins.length?`${nf(up)} из ${nf(wins.length)}`:'нет'],...(b.moved.in||b.moved.out?[['Переведено на фьючерсный счёт',usd(b.moved.in)],['Переведено с него',usd(-b.moved.out)]]:[['Переводы на фьючерсный счёт','биржа их не отдала']]),...(b.moved.bonus?[['Бонусы биржи',usdSign(b.moved.bonus)]]:[]),...b.accounts.map(a=>['Счёт: '+esc(a[0]),usd(a[1])])],'');
+  $('bx-sums').innerHTML=table([['','l'],['Сумма']],[['Закрытые сделки',dol(s(1))],['Комиссии',dol(s(2))],['Фандинг',dol(s(3))],['Ликвидации и прочее',dol(s(4))],['<b>Итого</b>',dol(bsum(''))],['Закрытых позиций в плюсе',wins.length?`${nf(up)} из ${nf(wins.length)}`:'нет'],...(b.moved.in||b.moved.out?[['Переведено на фьючерсный счёт',usd(b.moved.in)],['Переведено с него',usd(-b.moved.out)]]:[['Переводы на фьючерсный счёт','биржа их не отдала']]),...(b.moved.deposit?[['Пополнения BingX',usd(b.moved.deposit)]]:[]),...(b.moved.withdraw?[['Выводы с BingX',usd(-b.moved.withdraw)]]:[]),...(b.moved.other?[['Не распознано, в итог не входит',usdSign(b.moved.other)]]:[]),...(b.moved.bonus?[['Бонусы биржи',usdSign(b.moved.bonus)]]:[]),...b.accounts.map(a=>['Счёт: '+esc(a[0]),usd(a[1])])],'');
   const g=new Map();for(const r of b.days){const k=bgroup==='m'?r[0].slice(0,7):bgroup==='w'?monday(r[0]):r[0],t=g.get(k)||[k,0,0,0,0];for(let i=1;i<5;i++)t[i]+=r[i];g.set(k,t)}
   const rows=[...g.values()].reverse(),page=rows.slice(0,bshown),top=Math.max(...page.map(r=>Math.abs(bnet(r)))),name=k=>bgroup==='m'?monthName(k):bgroup==='w'?`${brief(k).split(', ').pop()} – ${day(shift(k,6))}`:day(k);
   $('bx-days').innerHTML=table([['Период','l'],['Итог'],['В рублях'],['Закрытые сделки'],['Комиссии'],['Фандинг']],page.map(r=>[name(r[0]),[usdSign(bnet(r))+dbar(bnet(r),top),tone(bnet(r))],S.usd?sign(bnet(r)*S.usd):'нет курса',usdSign(r[1]+r[4]),usdSign(r[2]),usdSign(r[3])]),'Закрытых сделок пока нет.');
@@ -606,7 +606,7 @@ for(const [p,list] of Object.entries(BLOCKS))for(const b of list){const box=$(p)
   const row=up1(b[0],box);LAY.push({key:'row-'+b[0],el:row,box,home:p,row:true});for(const x of b)LAY.push({key:x,el:up1(x,row),box:row,home:'row-'+b[0]})}
 LAY.forEach(b=>b.el.classList.add('blk'));
 const blockName=b=>NAMES[b.key]||b.el.querySelector('h2')?.textContent||b.key;
-let V={},tuning=false,holdView=0,showAll=false,saving=0;
+let V={},tuning=false,holdView=0,showAll=false,saving=0,heldTitle='';
 const COLORS={gold:'Золотой',blue:'Синий',violet:'Фиолетовый',teal:'Бирюзовый',rose:'Розовый',graphite:'Серый'};
 const cleanView=v=>({accent:'gold',dense:false,tabs:[],off:[],order:{},names:{},note:'',...v});
 function applyView(){
@@ -647,9 +647,9 @@ function tuner(){
   <p style="margin-bottom:0"><small>Скрытие убирает блок с глаз, но не из данных: внизу страницы по ссылке будет написано, что часть скрыта, и её можно раскрыть.</small></p>`;
 }
 function keepView(title){
-  holdView=Date.now()+8000;if(title!=null)S.title=title||S.title;applyView();$('title').textContent=document.title=S.title;
+  holdView=Date.now()+8000;if(title!=null)S.title=heldTitle=title||S.title;applyView();$('title').textContent=document.title=S.title;
   if(S.demo)return;clearTimeout(saving);
-  saving=setTimeout(async()=>{const say=t=>{if($('tsaid'))$('tsaid').textContent=t};try{await post('view',{view:V,title:S.title});say('Сохранено')}catch(x){say(x.message)}},400);
+  saving=setTimeout(async()=>{const say=t=>{if($('tsaid'))$('tsaid').textContent=t};try{await post('view',{view:V,title:heldTitle||S.title});say('Сохранено')}catch(x){say(x.message)}},400);
 }
 const step=(list,k,n)=>{const i=list.indexOf(k),j=i+n;if(i<0||j<0||j>=list.length)return list;const a=[...list];[a[i],a[j]]=[a[j],a[i]];return a};
 document.addEventListener('click',e=>{
@@ -722,6 +722,7 @@ function ops(){
 }
 
 function render(){
+  if(heldTitle&&Date.now()<holdView)S.title=heldTitle;else heldTitle='';  // обновление данных не затирает ещё не сохранённое название
   document.title=S.title;$('title').textContent=S.title;$('demo').hidden=!S.demo;$('msg').hidden=true;$('app').hidden=false;fresh();
   month=month||S.today.slice(0,7);const L=S.lender;$('start-note').hidden=!L;
   if(L)$('start-note').innerHTML=`<b>Отсчёт с ${day(L.start)}</b> На старте на счёте было ${rub(L.value)}. С тех пор результат <b class="${cls(L.result)}">${sign(L.result)}</b>${L.pct==null?'':` (${plus(L.pct,2)}%)`} без пополнений и выводов. ${L.hidden?'Счёт работал и раньше, более раннюю историю владелец не показывает.':'Ниже показана и вся история до этой даты.'}${L.carried.length?` Позиции, открытые до старта (${esc(L.carried.join(', '))}), показаны от своей средней цены, поэтому их прибыль может отличаться от результата с даты старта.`:''}`;
